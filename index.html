@@ -23,7 +23,7 @@
 -->
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
-  script-src 'self' 'nonce-hv6JMYJSASaXChliLedhOFd-4uTyqQn2AQtkcDdj6V8' 'strict-dynamic'
+  script-src 'self' 'nonce-hv6JMYJSASaXChliLedhOFd-4uTyqQn2AQtkcDdj6V8' 'strict-dynamic' 'wasm-unsafe-eval'
     https://cdn.jsdelivr.net
     https://cdnjs.cloudflare.com
     https://unpkg.com
@@ -33,7 +33,8 @@
   font-src 'self'
     https://fonts.gstatic.com;
   img-src 'self' data: blob:;
-  connect-src 'self'
+  worker-src 'self' blob:;
+  connect-src 'self' https://cdn.jsdelivr.net
     https://api.anthropic.com
     https://generativelanguage.googleapis.com
     https://api.groq.com
@@ -93,8 +94,8 @@
 (function(){
   // CDN primario con SRI — bloqueado por el navegador si el archivo fue alterado
   var primary = {
-    src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
-    integrity: 'sha384-maPnlBVDDFMH0SKy5MWPrDBhT5ULbN3lbRt7WEeL3KAZLOAUGhgNxIOgXmMmS7P',
+    src: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js',
+    integrity: 'sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG',
     crossOrigin: 'anonymous'
   };
   // Fallbacks sin SRI — solo se usan si el primario falla (CDN caído, no comprometido)
@@ -3846,7 +3847,7 @@ window.addEventListener('load',function(){
 <header class="hdr">
   <div class="hdr-logo" style="display:flex;align-items:center;gap:7px"><img src="data:image/png;base64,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" style="width:26px;height:26px;border-radius:7px;object-fit:cover" alt="GastoMed"> <span style="font-family:'Rampart One',cursive;font-size:var(--fs-xl);letter-spacing:.5px">SPENDING</span></div>
   <div class="hdr-r">
-    <button class="hbtn" id="btn-ai-hdr" data-gm-on-click="openAIChat" title="Asistente IA" aria-label="Abrir asistente IA">🤖</button>
+    <button class="hbtn" id="btn-ai-hdr" data-sp="bot" title="Asistente local" aria-label="Asistente de gastos">🤖</button>
     <button class="hbtn ndot" id="btn-alerts" data-gm-on-click="showAlerts">🔔</button>
     <button class="hbtn" data-gm-on-click="nav" data-gm-args='["config"]' title="Configuración">⚙️</button>
   </div>
@@ -3870,23 +3871,31 @@ window.addEventListener('load',function(){
       <div class="tx-xs tx-m" id="dash-date"></div>
     </div>
     <div class="flex g6" style="align-items:center">
-      <!-- v67-10: Badge balance neto -->
-      <span id="dash-balance-badge" style="display:none;font-size:var(--fs-xs);font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.01em"></span>
+
+
       <button data-gm-on-click="nav" data-gm-args='["exec"]' style="display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,rgba(37,99,235,.3),rgba(6,182,212,.2));border:1px solid rgba(37,99,235,.5);color:#93c5fd;font-size:var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap">📊 KPIs</button>
-      <button class="btn btn-s btn-sm" data-gm-on-click="prevMonth">‹</button>
-      <button class="btn btn-s btn-sm" data-gm-on-click="nextMonth">›</button>
+      <button aria-label="Mes anterior" class="btn btn-s btn-sm" data-gm-on-click="prevMonth">‹</button>
+      <button aria-label="Mes siguiente" class="btn btn-s btn-sm" data-gm-on-click="nextMonth">›</button>
     </div>
   </div>
-  <!-- today+week strip -->
+  <div id="daily-widget"></div>
   <div id="dash-strip"></div>
-  <!-- KPI bar -->
+  <section class="sp-month" aria-label="Resumen mensual">
+    <div id="dash-balance-row"></div>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div id="sp-budget"></div>
+  </section>
   <div id="dash-kpis"></div>
-  <!-- v67-1: Balance neto + proyección fin de mes -->
-  <div id="dash-balance-row"></div>
-  <!-- stat cards -->
-  <div class="stat-grid" id="dash-stats"></div>
-  <!-- v67-2: Mini score widget siempre visible -->
   <div id="dash-score-mini"></div>
+
+
+
+
+
+
+
+
+
   <!-- alerts -->
   <div id="dash-alerts"></div>
   <!-- ══════════════════════════════════════════
@@ -4342,12 +4351,13 @@ window.addEventListener('load',function(){
 
 <!-- ══ MEDICAMENTOS ══ -->
 <section class="scr" id="scr-med">
+<button class="sp-btn" data-sp="code">▥ Buscar precio por código o nombre</button>
   <!-- Header con breadcrumb (igual que Configuración y Más) -->
   <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
     <div style="width:34px;height:34px;background:linear-gradient(135deg,rgba(62,223,170,.25),rgba(91,159,232,.15));border:1px solid rgba(62,223,170,.35);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);box-shadow:0 2px 10px rgba(62,223,170,.18);flex-shrink:0">💊</div>
     <div style="flex:1;min-width:0">
       <div id="med-breadcrumb" style="display:flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700;color:var(--text)">
-        <span id="med-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="medClosePanel">Inicio</span>
+        <span id="med-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="medClosePanel">‹ Menú</span>
         <span id="med-bc-sep" style="display:none;color:var(--text3);font-size:var(--fs-sm)">›</span>
         <span id="med-bc-section" style="display:none;color:var(--text)"></span>
       </div>
@@ -4414,17 +4424,18 @@ window.addEventListener('load',function(){
   <div class="flex fb fca mb12">
     <div class="f2 fw7" style="font-size:var(--fs-lg)">➕ Registrar</div>
     <div style="display:flex;gap:6px;align-items:center">
-      <button class="ri-scan-btn" data-gm-on-click="openRegScan" title="Escanear foto de recibo/ticket">
-        <span>📷</span><span class="ri-scan-lbl">Escanear</span>
+      <button class="ri-scan-btn" data-sp="scan" title="Escanear foto de recibo/ticket">
+        <span>📷</span><span class="ri-scan-lbl">Boleta / factura</span>
       </button>
       <button class="ri-scan-btn" id="yape-import-btn" data-gm-on-click="openYapeImport" title="Importar reporte Yape (.xlsx)" style="background:linear-gradient(135deg,rgba(138,43,226,.18),rgba(91,159,232,.12));border-color:rgba(138,43,226,.35);color:var(--text)">
         <span>💜</span><span class="ri-scan-lbl">Yape</span>
       </button>
-      <button class="ri-scan-btn" id="voice-reg-btn" data-gm-on-click="openVoiceReg" title="Registrar por voz" style="background:linear-gradient(135deg,rgba(62,223,170,.18),rgba(91,159,232,.12));border-color:rgba(62,223,170,.35);color:var(--text)">
+      <button class="ri-scan-btn" id="voice-reg-btn" data-sp="bot" title="Registrar por voz" style="background:linear-gradient(135deg,rgba(62,223,170,.18),rgba(91,159,232,.12));border-color:rgba(62,223,170,.35);color:var(--text)">
         <span>🎙️</span><span class="ri-scan-lbl">Voz</span>
       </button>
     </div>
   </div>
+  <div class="sp-line" style="margin-bottom:10px"><button class="sp-btn" data-sp="code">▥ Código de barras · precio y compra</button></div>
   <div class="rm-bar">
     <button class="rm-btn active gasto" id="rm-gasto" data-gm-on-click="setRegMode" data-gm-args='["gasto"]'>💸 Gasto</button>
     <button class="rm-btn ingreso" id="rm-ingreso" data-gm-on-click="setRegMode" data-gm-args='["ingreso"]'>💰 Ingreso</button>
@@ -4700,11 +4711,11 @@ window.addEventListener('load',function(){
     <button class="btn btn-s" style="font-size:var(--fs-xs);padding:7px 12px" data-gm-on-click="openImport">📥 Importar boletas</button>
   </div>
   <div class="tabs">
-    <button class="tb active" data-gm-on-click="histTab" data-gm-args='["todo"]' data-gm-self>📅 Todo</button>
-    <button class="tb" data-gm-on-click="histTab" data-gm-args='["pago"]' data-gm-self>💳 Por Pago</button>
-    <button class="tb" data-gm-on-click="histTab" data-gm-args='["cat"]' data-gm-self>📂 Por Cat.</button>
+    <button class="tb active" data-gm-on-click="histTab" data-gm-args='["todo"]' data-gm-self>📅 Gastos</button>
+    <button class="tb" data-gm-on-click="histTab" data-gm-args='["pago"]' data-gm-self>💳 Medio de pago</button>
+    <button class="tb" data-gm-on-click="histTab" data-gm-args='["cat"]' data-gm-self>📂 Categoría</button>
     <button class="tb" data-gm-on-click="histTab" data-gm-args='["ingresos"]' data-gm-self>💰 Ingresos</button>
-    <button class="tb" data-gm-on-click="histTab" data-gm-args='["pagos"]' data-gm-self>💳 Pagos</button>
+    <button class="tb" data-gm-on-click="histTab" data-gm-args='["pagos"]' data-gm-self>💳 Pagos de deuda</button>
   </div>
   <!-- Row 1: Mes + dyn filter -->
   <div class="fr mb8">
@@ -4813,7 +4824,7 @@ window.addEventListener('load',function(){
     <div style="flex:1;min-width:0">
       <!-- Miga de pan drill-down -->
       <div id="rep-breadcrumb" style="display:flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700;color:var(--text)">
-        <span id="rep-bc-inicio" style="cursor:pointer;color:var(--accent3);transition:opacity .15s" data-gm-on-click="repClosePanel">Inicio</span>
+        <span id="rep-bc-inicio" style="cursor:pointer;color:var(--accent3);transition:opacity .15s" data-gm-on-click="repClosePanel">‹ Menú</span>
         <span id="rep-bc-sep" style="display:none;color:var(--text3);font-size:var(--fs-sm)">›</span>
         <span id="rep-bc-section" style="display:none;color:var(--text)"></span>
       </div>
@@ -4880,15 +4891,17 @@ window.addEventListener('load',function(){
       </button>
       <!-- ── Grupo: Préstamos ── -->
       <div class="grid-group-lbl" style="border-top:1px solid rgba(167,139,250,.15);margin-top:2px;padding-top:6px"><span class="grid-group-lbl-ico">🏦</span>Préstamos</div>
-      <button class="rep-grid-btn" data-gm-on-click="repGridSelect" data-gm-args='["prest-resumen", "🏦", "Resumen"]' data-gm-self>
-        <span class="rgi">🏦</span><span>Resumen</span>
+      <button class="rep-grid-btn" data-gm-on-click="nav" data-gm-args='["prestamos"]'>
+        <span class="rgi">🏦</span><span>Préstamos</span>
       </button>
-      <button class="rep-grid-btn" data-gm-on-click="repGridSelect" data-gm-args='["prest-tabla", "📋", "Tabla"]' data-gm-self>
-        <span class="rgi">📋</span><span>Tabla</span>
-      </button>
-      <button class="rep-grid-btn" data-gm-on-click="repGridSelect" data-gm-args='["prest-kpis", "📌", "KPIs"]' data-gm-self>
-        <span class="rgi">📌</span><span>KPIs</span>
-      </button>
+
+
+
+
+
+
+
+
       <button class="rep-grid-btn" data-gm-on-click="repGridSelect" data-gm-args='["prest-flujo", "📈", "Flujo"]' data-gm-self>
         <span class="rgi">📈</span><span>Flujo</span>
       </button>
@@ -4940,7 +4953,7 @@ window.addEventListener('load',function(){
     <div class="flex g6" style="flex-direction:column">
       <button class="btn btn-wa btn-lg" data-gm-on-click="waLowStock">📲 Medicamentos sin stock</button>
       <button class="btn btn-wa btn-lg" data-gm-on-click="waResumen">📊 Resumen del mes</button>
-      <button class="btn btn-wa btn-lg" data-gm-on-click="waStockSemanal">📅 Resumen semanal</button>
+<small>El envío semanal está en la sección de domingos.</small>
       <button class="btn btn-wa btn-lg" data-gm-on-click="waTrimetral">📊 Reporte trimestral</button>
     </div>
   </div>
@@ -5007,7 +5020,7 @@ window.addEventListener('load',function(){
     <div style="width:34px;height:34px;background:linear-gradient(135deg,rgba(91,159,232,.25),rgba(62,223,170,.15));border:1px solid rgba(91,159,232,.35);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-md);box-shadow:0 2px 10px rgba(91,159,232,.18);flex-shrink:0">📂</div>
     <div style="flex:1;min-width:0">
       <div id="mas-breadcrumb" style="display:flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700;color:var(--text)">
-        <span id="mas-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="masClosePanel">Inicio</span>
+        <span id="mas-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="masClosePanel">‹ Menú</span>
         <span id="mas-bc-sep" style="display:none;color:var(--text3);font-size:var(--fs-sm)">›</span>
         <span id="mas-bc-section" style="display:none;color:var(--text)"></span>
       </div>
@@ -5071,7 +5084,7 @@ window.addEventListener('load',function(){
         <div class="flex g6" style="flex-direction:column">
           <button class="btn btn-wa btn-lg" data-gm-on-click="waLowStock">📲 Medicamentos sin stock</button>
           <button class="btn btn-wa btn-lg" data-gm-on-click="waResumen">📊 Resumen del mes</button>
-          <button class="btn btn-wa btn-lg" data-gm-on-click="waStockSemanal">📅 Resumen semanal</button>
+<small>El envío semanal está en la sección de domingos.</small>
           <button class="btn btn-wa btn-lg" data-gm-on-click="waTrimetral">📊 Reporte trimestral</button>
         </div>
       </div>
@@ -5138,6 +5151,7 @@ window.addEventListener('load',function(){
       <button class="tb active" data-gm-on-click="masPptoTab" data-gm-args='["mensual"]' data-gm-self>📅 Mensual</button>
       <button class="tb" data-gm-on-click="masPptoTab" data-gm-args='["anual"]' data-gm-self>📆 Anual</button>
       <button class="tb" data-gm-on-click="masPptoTab" data-gm-args='["meds"]' data-gm-self>💊 Medicamentos</button>
+      <button class="tb" data-gm-on-click="masPptoTab" data-gm-args='["ciclo"]' data-gm-self>💳 Por ciclo</button>
     </div>
     <div id="mas-ppto-content"></div>
   </div>
@@ -5148,26 +5162,26 @@ window.addEventListener('load',function(){
       <div class="gf-header-ico">📊</div>
       <div class="gf-header-txt">
         <div class="gf-header-title">Gestión Financiera</div>
-        <div class="gf-header-sub">Presupuesto · Simulación · Proyección · Métricas</div>
+        <div class="gf-header-sub">Simulación · Proyección · Métricas</div>
       </div>
     </div>
     <div class="sub-tabbar sub-tabbar-wrap" id="gf-subtabbar">
-      <button class="sub-tab active" id="gfsub-ppto"     data-gm-on-click="gfTab" data-gm-args='["ppto"]' data-gm-self>💰 Presupuesto</button>
-      <button class="sub-tab"        id="gfsub-sim"      data-gm-on-click="gfTab" data-gm-args='["sim"]' data-gm-self>🛒 Simulador</button>
+
+      <button class="sub-tab active"        id="gfsub-sim"      data-gm-on-click="gfTab" data-gm-args='["sim"]' data-gm-self>🛒 Simulador</button>
       <button class="sub-tab"        id="gfsub-cashflow" data-gm-on-click="gfTab" data-gm-args='["cashflow"]' data-gm-self>📈 Cash Flow</button>
       <button class="sub-tab"        id="gfsub-metricas" data-gm-on-click="gfTab" data-gm-args='["metricas"]' data-gm-self>📐 Métricas</button>
       <button class="sub-tab"        id="gfsub-timeline" data-gm-on-click="gfTab" data-gm-args='["timeline"]' data-gm-self>📅 Ciclos</button>
     </div>
-    <div class="sub-panel active" id="gfpanel-ppto">
-      <div class="sh"><div class="st">💰 Presupuesto</div></div>
-      <div class="tabs mb12" id="gf-ppto-tabs">
-        <button class="tb active" data-gm-on-click="gfPptoTab" data-gm-args='["mensual"]' data-gm-self>📅 Mensual</button>
-        <button class="tb" data-gm-on-click="gfPptoTab" data-gm-args='["anual"]' data-gm-self>📆 Anual</button>
-        <button class="tb" data-gm-on-click="gfPptoTab" data-gm-args='["ciclo"]' data-gm-self>💳 Ciclo</button>
-      </div>
-      <div id="gf-ppto-content"></div>
-    </div>
-    <div class="sub-panel" id="gfpanel-sim">
+
+
+
+
+
+
+
+
+
+    <div class="sub-panel active" id="gfpanel-sim">
       <div class="sh"><div class="st">🛒 Simulador de Compra</div></div>
       <div class="al al-i mb10"><span>💡</span><div>Simula el impacto de un gasto antes de realizarlo — ve cómo afecta tu ciclo, mes y flujo futuro.</div></div>
       <div class="card mb10">
@@ -5334,7 +5348,7 @@ window.addEventListener('load',function(){
     <div style="flex:1;min-width:0">
       <!-- Miga de pan drill-down -->
       <div id="cfg-breadcrumb" style="display:flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:700;color:var(--text)">
-        <span id="cfg-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="cfgClosePanel">Inicio</span>
+        <span id="cfg-bc-inicio" style="cursor:pointer;color:#93c5fd;transition:opacity .15s" data-gm-on-click="cfgClosePanel">‹ Menú</span>
         <span id="cfg-bc-sep" style="display:none;color:var(--text3);font-size:var(--fs-sm)">›</span>
         <span id="cfg-bc-section" style="display:none;color:var(--text)"></span>
       </div>
@@ -5707,8 +5721,8 @@ window.addEventListener('load',function(){
     <button class="tb active" data-gm-on-click="stockTab" data-gm-args='["kpis"]' data-gm-self>📊 KPIs</button>
     <button class="tb" data-gm-on-click="stockTab" data-gm-args='["abc"]' data-gm-self>🔠 ABC</button>
     <button class="tb" data-gm-on-click="stockTab" data-gm-args='["kardex"]' data-gm-self>📋 Kárdex</button>
-    <button class="tb" data-gm-on-click="stockTab" data-gm-args='["forecast"]' data-gm-self>🔮 Forecast</button>
-    <button class="tb" data-gm-on-click="stockTab" data-gm-args='["proveedores"]' data-gm-self>🏪 Proveed.</button>
+    <button class="tb" data-gm-on-click="stockTab" data-gm-args='["forecast"]' data-gm-self>🔮 Previsión</button>
+    <button class="tb" data-gm-on-click="stockTab" data-gm-args='["proveedores"]' data-gm-self>🏪 Proveedores</button>
     <button class="tb" data-gm-on-click="stockTab" data-gm-args='["informe"]' data-gm-self>📑 Informe</button>
   </div>
 
@@ -5786,7 +5800,7 @@ window.addEventListener('load',function(){
   <!-- Tabs -->
   <div class="tabs" id="mf-tabs">
     <button class="tb active" data-gm-on-click="mfTab" data-gm-args='["inicio"]' data-gm-self>🏠 Inicio</button>
-    <button class="tb" data-gm-on-click="mfTab" data-gm-args='["timing"]' data-gm-self>⏱ Timing</button>
+    <button class="tb" data-gm-on-click="mfTab" data-gm-args='["timing"]' data-gm-self>⏱ Cuándo comprar</button>
     <button class="tb" data-gm-on-click="mfTab" data-gm-args='["compra"]' data-gm-self>🛒 Compra</button>
     <button class="tb" data-gm-on-click="mfTab" data-gm-args='["tarjeta"]' data-gm-self>💳 Tarjeta</button>
     <button class="tb" data-gm-on-click="mfTab" data-gm-args='["flujo"]' data-gm-self>📊 Flujo</button>
@@ -9716,7 +9730,7 @@ function masGridSelect(id, icon, label, btn){
   const sub    = document.getElementById('mas-subtitle');
   if(bcSep)  bcSep.style.display='inline';
   if(bcSect){ bcSect.style.display='inline'; bcSect.textContent=icon+' '+label; }
-  if(sub) sub.textContent='Toca "Inicio" para volver';
+  if(sub) sub.textContent='Volver al menú superior';
 
   // Slide out grid y mostrar panel
   const grid=document.getElementById('mas-grid-wrap');
@@ -9830,11 +9844,12 @@ function masPptoTab(tab,btn){
   const tabs=document.querySelectorAll('#mas-ppto-tabs .tb');
   tabs.forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');
-  else{const idx=tab==='mensual'?0:tab==='anual'?1:2;if(tabs[idx])tabs[idx].classList.add('active');}
+  else{const idx=tab==='mensual'?0:tab==='anual'?1:tab==='ciclo'?3:2;if(tabs[idx])tabs[idx].classList.add('active');}
   const el=document.getElementById('mas-ppto-content');
   if(!el)return;
   if(tab==='mensual')renderPptoMensual(el);
   else if(tab==='anual')renderPptoAnual(el);
+  else if(tab==='ciclo')gfRenderCyclePpto(el);
   else renderPptoMeds(el);
 }
 
@@ -10543,8 +10558,8 @@ function renderGesFin(){
   if(!anyActive){tabs.forEach((t,i)=>t.classList.toggle('active',i===0));panels.forEach((p,i)=>p.classList.toggle('active',i===0));}
   // Render active sub-panel
   const act=[...panels].findIndex(p=>p.classList.contains('active'));
-  const ids=['ppto','sim','cashflow','metricas','timeline'];
-  const activeId=ids[act]||'ppto';
+  const ids=['sim','cashflow','metricas','timeline'];
+  const activeId=ids[act]||'sim';
   _gfRenderPanel(activeId);
 }
 
@@ -10558,25 +10573,25 @@ function gfTab(id,btn){
 }
 
 function _gfRenderPanel(id){
-  if(id==='ppto')    gfPptoTab('mensual',null);
+
   if(id==='sim')     gfRenderSim();
   if(id==='cashflow')gfRenderCashflow();
   if(id==='metricas')gfRenderMetricas();
   if(id==='timeline')gfRenderTimeline();
 }
 
-/* ── Presupuesto sub-tab ── */
-function gfPptoTab(tab,btn){
-  const tabs=document.querySelectorAll('#gf-ppto-tabs .tb');
-  tabs.forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  else{const idx=tab==='mensual'?0:tab==='anual'?1:2;if(tabs[idx])tabs[idx].classList.add('active');}
-  const el=document.getElementById('gf-ppto-content');
-  if(!el)return;
-  if(tab==='mensual')renderPptoMensual(el);
-  else if(tab==='anual')renderPptoAnual(el);
-  else gfRenderCyclePpto(el);
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 function gfRenderCyclePpto(el){
   const cards=D.cards||[];
@@ -11296,7 +11311,7 @@ function renderDash(){
   // ── SEMÁFORO MENSUAL ──
   const budget=Object.values(D.budgets).reduce((s,v)=>s+v,0);
   const bpct=budget>0?Math.round(total/budget*100):0;
-  const semaforo=bpct>=100?{emoji:'🔴',label:'Presupuesto excedido',cls:'al-d'}:bpct>=80?{emoji:'🟡',label:`${bpct}% del presupuesto`,cls:'al-w'}:{emoji:'🟢',label:`${bpct}% del presupuesto — vas bien`,cls:'al-ok'};
+  const budgetLabel=budget<=0?'Sin presupuesto definido':bpct+'% del presupuesto'+(total>budget?' · excedido':total===budget?' · alcanzado':'');
 
   // ── GASTO INUSUAL ──
   const daysInMonth=new Date(vY,vM+1,0).getDate();
@@ -11305,17 +11320,17 @@ function renderDash(){
   const gastoInusual=dailyAvg>0&&tt>dailyAvg*2&&tt>50; // doble del promedio y más de S/.50
 
   document.getElementById('dash-strip').innerHTML=`
-    <div class="${semaforo.cls}" style="border-radius:var(--rs);padding:9px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);font-weight:600;border:1px solid;background:${bpct>=100?'rgba(248,113,113,.1)':bpct>=80?'rgba(245,158,11,.1)':'rgba(52,211,153,.1)'};border-color:${bpct>=100?'rgba(248,113,113,.35)':bpct>=80?'rgba(245,158,11,.35)':'rgba(52,211,153,.35)'}">
-      <span style="font-size:var(--fs-xl)">${semaforo.emoji}</span>
-      <div style="flex:1">${semaforo.label} · <span style="font-weight:400">${MES[vM]}</span></div>
-      <button data-gm-on-click="_gmNavRepPpto" style="background:none;border:none;color:inherit;font-size:var(--fs-sm);cursor:pointer;opacity:.7">ver →</button>
-    </div>
+
+
+
+
+
     ${gastoInusual?`<div class="al al-d mb8" style="cursor:pointer" data-gm-on-click="showTodayModal"><span>⚡</span><div><b>Gasto inusual hoy:</b> ${fmtM(tt)} — el doble de tu promedio diario de ${fmtM(dailyAvg)}. <span style="text-decoration:underline">Ver detalle →</span></div></div>`:''}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
-      <div class="sc amber" style="cursor:pointer" data-gm-on-click="showTodayModal">
+      <button type="button" class="sc amber" style="cursor:pointer" data-gm-on-click="showTodayModal">
         <span class="si">☀️</span><div class="sv">${fmtM(tt)}</div>
         <div class="sl">Hoy · ${tg.length} gasto${tg.length!==1?'s':''}${gastoInusual?' ⚡':''}</div>
-      </div>
+      </button>
       <div class="sc purple">
         <span class="si">📅</span><div class="sv">${fmtM(wt)}</div>
         <div class="sl">Esta semana · ${wg.length} gastos</div>
@@ -11325,7 +11340,7 @@ function renderDash(){
   /* prevMk ya declarado antes del loop (MEJORA-5). */
   const prevTot=D.gastos.reduce((s,g)=>mkOf(g.fecha)===prevMk?s+(+g.monto||0):s,0);
   const delta=prevTot>0?((total-prevTot)/prevTot*100).toFixed(0):null;
-  const low=D.meds.filter(m=>(m.stock||0)<=(m.stockMin||0));
+
   const monthInc=D.ingresos.filter(i=>mkOf(i.fecha)===mk).reduce((s,i)=>s+(+i.monto||0),0);
   /* v68-7: micro-tendencias — calcular deltas vs mes anterior para las 4 stat cards */
   const _prevInc=D.ingresos.filter(i=>mkOf(i.fecha)===prevMk).reduce((s,i)=>s+(+i.monto||0),0);
@@ -11335,19 +11350,19 @@ function renderDash(){
   /* helper: genera span de tendencia. inverted=true → subir es malo (ej: % ppto usado) */
   const _trend=(d,inverted=false)=>{
     if(d===null||d===undefined||d==0)return'';
-    const good=inverted?+d<0:+d<0;
+    const good=inverted?+d<0:+d>0;
     return` <span style="color:${good?'var(--accent3)':'var(--danger)'};font-size:var(--fs-xs)">${+d>0?'▲':'▼'}${Math.abs(d)}%</span>`;
   };
-  /* v67-10: Badge de balance en header */
   const _balance=monthInc-total;
-  const _balEl=document.getElementById('dash-balance-badge');
-  if(_balEl){
-    const _bp=_balance>=0;
-    _balEl.textContent=(_bp?'+':'')+fmtM(_balance);
-    _balEl.style.background=_bp?'rgba(52,211,153,.15)':'rgba(248,113,113,.15)';
-    _balEl.style.color=_bp?'#34d399':'#f87171';
-    _balEl.style.display=monthInc>0?'':'none';
-  }
+
+
+
+
+
+
+
+
+
   /* v67-1: Balance neto + v67-4: proyección fin de mes en banner */
   const _dInMonth2=new Date(vY,vM+1,0).getDate();
   const _dLeft2=_dInMonth2-_dPassed;
@@ -11355,27 +11370,32 @@ function renderDash(){
   const _projected=Math.round(total+_dailyAvg2*_dLeft2);
   const _projColor=budget>0?(_projected>=budget*1.1?'#f87171':_projected>=budget*0.9?'#f59e0b':'#34d399'):'var(--text2)';
   const _projTxt=budget>0?`A este ritmo terminarás en <b>${fmtM(_projected)}</b> ${_projected>budget?`<span style="color:#f87171">(+${fmtM(_projected-budget)} sobre ppto.)</span>`:`<span style="color:#34d399">(dentro del ppto.)</span>`}`:`Proyección: <b style="color:${_projColor}">${fmtM(_projected)}</b> fin de mes`;
-  const _balanceCard=monthInc>0?`<div style="display:flex;align-items:center;justify-content:space-between;background:${_balance>=0?'rgba(52,211,153,.08)':'rgba(248,113,113,.08)'};border:1px solid ${_balance>=0?'rgba(52,211,153,.3)':'rgba(248,113,113,.3)'};border-radius:var(--rs);padding:10px 14px;margin-bottom:10px">
-    <div><div style="font-size:var(--fs-xs);color:var(--text3);margin-bottom:2px">⚖️ Balance ${MSH[vM]}</div><div style="font-size:var(--fs-xl);font-weight:800;color:${_balance>=0?'#34d399':'#f87171'}">${_balance>=0?'+':''}${fmtM(_balance)}</div></div>
-    <div style="text-align:right;font-size:var(--fs-xs);color:var(--text3)">${_projTxt}</div>
-  </div>`:'';
-  document.getElementById('dash-balance-row').innerHTML=_balanceCard;
+  document.getElementById('dash-balance-row').innerHTML=`
+    <div class="sp-net"><div>Balance · ${MES[vM]}<strong>${fmtM(_balance)}</strong></div>
+</div>
+    <details><summary>Proyección al cierre</summary>${_projTxt}</details>`;
+  document.getElementById('sp-budget').innerHTML=`
+    <button data-gm-on-click="_gmNavRepPpto">${budgetLabel} ${_deltaBpct!==null?_trend(_deltaBpct,true):''} ›</button>`;
+
+
+
+
 
   document.getElementById('dash-stats').innerHTML=`
     <div class="sc blue"><span class="si">💸</span><div class="sv">${fmtM(total)}</div>
       <div class="sl">Gastos ${MSH[vM]}${delta!==null?`<span style="color:${+delta>0?'var(--danger)':'var(--accent3)'}"> ${+delta>0?'▲':'▼'}${Math.abs(delta)}%</span>`:''}</div></div>
     <div class="sc green"><span class="si">💰</span><div class="sv">${fmtM(monthInc)}</div>
       <div class="sl">Ingresos ${MSH[vM]}${_trend(_deltaInc)}</div></div>
-    <div class="sc ${bpct>=100?'amber':'green'}"><span class="si">🎯</span><div class="sv">${bpct}%</div>
-      <div class="sl">del presupuesto${_deltaBpct!==null?_trend(_deltaBpct,true):''}</div></div>
-    <div class="sc ${low.length>0?'amber':'green'}"><span class="si">💊</span><div class="sv">${low.length}</div>
-      <div class="sl">meds. stock bajo${low.length===0?' ✓':low.length>=3?' — revisar':''}</div></div>`;
+  `;
 
-  // ── ALERTS STRIP (stock bajo + recordatorio compra meds) ──
-  let ah='';
-  if(low.length>0)ah+=`<div class="al al-w mb8"><span>⚠️</span><div><b>Stock bajo:</b> ${low.slice(0,3).map(m=>`${m.nombre} (${stockDisplay(m)})`).join(', ')}${low.length>3?` +${low.length-3}`:''} <button data-gm-on-click="waLowStock" style="background:none;border:none;color:#25D366;font-size:var(--fs-sm);cursor:pointer">📲 WA</button></div></div>`;
+
+
+
+
+
+
   // Stock reminder: meds that will run out in <= configurable threshold
-  const stockThreshold=D.config.stockAlertDays||7;
+
   /* v68-3: Alertas ordenadas por urgencia.
    * Antes: cierre tarjeta hoy podía aparecer DEBAJO de una meta que vence en 28d.
    * Ahora: todas las alertas se recolectan con nivel 0-3, se ordenan desc y se
@@ -11397,13 +11417,13 @@ function renderDash(){
     _alerts.push({lvl:dCierre===0?3:2, html:`<div class="al al-d mb8"><span>🚨</span><div><b>${escHtml(c.nombre)} — ${label}</b><br><span class="tx-xs">Saldo: ${fmtM(ci.cycleSpend)} · Paga antes día ${c.pago} para evitar intereses.</span></div></div>`});
   });
 
-  // ── STOCK BAJO MÍNIMO (nivel 2) ──
-  const _lowStock=D.meds.filter(m=>(m.stock||0)<=(m.stockMin||0));
-  if(_lowStock.length>0) _alerts.push({lvl:2, html:`<div class="al al-d mb8"><span>📦</span><div><b>${_lowStock.length} medicamento${_lowStock.length>1?'s':''} sin stock mínimo:</b> ${_lowStock.slice(0,3).map(m=>escHtml(m.nombre)).join(', ')}${_lowStock.length>3?` +${_lowStock.length-3} más`:''}</div></div>`});
+  // Las alertas de existencias se consolidan en el resumen de medicamentos.
 
-  // ── COMPRAR PRONTO — stock se acaba en ≤N días (nivel 1) ──
-  const _soonOut=D.meds.filter(m=>{const d=daysLeftMed(m);return d>0&&d<=stockThreshold&&(m.stock||0)>(m.stockMin||0);});
-  if(_soonOut.length>0) _alerts.push({lvl:1, html:`<div class="al al-w mb8"><span>⏰</span><div><b>Comprar pronto (≤${stockThreshold}d):</b> ${_soonOut.slice(0,3).map(m=>`${escHtml(m.nombre)} (~${daysLeftMed(m)}d)`).join(', ')}${_soonOut.length>3?` +${_soonOut.length-3}`:''} <button data-gm-on-click="waStockVencer" style="background:none;border:none;color:#25D366;font-size:var(--fs-sm);cursor:pointer">📲 WA</button></div></div>`});
+
+
+
+
+
 
   // ── METAS PRÓXIMAS A VENCER (nivel 3 si ≤3d, 2 si ≤7d, 1 si ≤30d) ──
   (D.metas||[]).filter(m=>{
@@ -12646,6 +12666,10 @@ function gFormHTML(fid,pf){
     <div id="${fid}_mz" style="display:none">
       <div class="divider"></div>
       <div class="sh" style="margin-bottom:7px"><div class="st">💊 Medicamentos comprados</div><button class="btn btn-p btn-sm" data-gm-on-click="addMedItem" data-gm-args='["${fid}"]'>+ Agregar</button></div>
+      <section class="sp-panel"><label>Canal o plataforma<input class="fc" id="${fid}_canal" placeholder="Tienda, web o app" maxlength="60"></label>
+      <label>Promoción por superar (S/)<input id="${fid}_threshold" type="number" class="fc" placeholder="Ej. 169 o 199" min="0" step=".01"></label>
+      <small>Ingresa los precios antes del descuento general. Abajo puedes indicar el descuento y el delivery. Se reparten según el valor de cada producto.</small>
+      <div id="${fid}_net" role="status"></div></section>
       <div id="${fid}_mi"></div>
       <div id="${fid}_mt" style="display:none;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-top:6px">
         <div class="flex fb fca"><span class="fw6 tx-sm">TOTAL</span><span class="f2 fw7 tx-acc" id="${fid}_mv">S/. 0.00</span></div>
@@ -12684,7 +12708,7 @@ function gFormHTML(fid,pf){
       </label>
       <label style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px" id="${fid}_movil_lbl">
         <input type="checkbox" id="${fid}_movil_chk" style="width:16px;height:16px;accent-color:var(--warn)" data-gm-on-change="toggleExtra" data-gm-args='["${fid}","movil"]'>
-        <span style="font-size:var(--fs-sm);color:var(--text2)">🚗 Movilidad</span>
+        <span style="font-size:var(--fs-sm);color:var(--text2)">🚗 Delivery / movilidad</span>
       </label>
     </div>
     <div id="${fid}_desc_row" style="display:none;margin-top:6px" class="fg">
@@ -12692,7 +12716,7 @@ function gFormHTML(fid,pf){
       <input class="fc" id="${fid}_desc_m" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" step="0.01" min="0" placeholder="0.00">
     </div>
     <div id="${fid}_movil_row" style="display:none;margin-top:6px" class="fg">
-      <label class="fl">Monto Movilidad S/.</label>
+      <label class="fl">Delivery / movilidad S/.</label>
       <input class="fc" id="${fid}_movil_m" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" step="0.01" min="0" placeholder="0.00">
     </div>`;
 }
@@ -12972,8 +12996,11 @@ function addMedItem(fid){
     <div class="fg mb8"><label class="fl" style="font-size:var(--fs-sm)">Nombre *</label>
       <input class="fc" id="${iid}_n" placeholder="Nombre del medicamento" style="font-size:var(--fs-sm)">
     </div>
+    <button type="button" class="sp-btn" data-sp="code" data-row="${iid}">▥ Escanear caja</button>
+    <input type="hidden" id="${iid}_code"><input type="hidden" id="${iid}_pack"><small id="${iid}_boxinfo"></small>
+    <div class="sp-price" id="${iid}_trend"></div>
     <div class="fr">
-      <div><label class="fl" style="font-size:var(--fs-sm)">Cantidad</label>
+      <div><label class="fl" style="font-size:var(--fs-sm)">Unidades físicas</label>
         <input class="fc" id="${iid}_q" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" min="1" value="1" data-gm-on-input="calcMedTotal" data-gm-args='["${fid}"]' style="font-size:var(--fs-sm)">
       </div>
       <div><label class="fl" style="font-size:var(--fs-sm)">Precio total S/. *</label>
@@ -13046,6 +13073,7 @@ function calcMedTotal(fid){
   const mv=document.getElementById(fid+'_mv');
   const mt=document.getElementById(fid+'_mt');
   if(mv)mv.textContent='S/. '+fromCents(tot).toFixed(2);
+  if(typeof SPM!=='undefined')SPM.preview(fid);
   if(mt)mt.style.display=tot>0?'':'none';
 }
 
@@ -13213,6 +13241,7 @@ async function saveGasto(fid){
 
   const isPurchase=cat==='medicamentos'&&!isServiceSubcat(cat,sub);
   if(isPurchase){
+    if(!SPM.check(fid))return;
     const cont=document.getElementById(fid+'_mi');
     const rows=cont?cont.querySelectorAll('[data-mr="1"]'):[];
     if(!rows.length)return toast('⚠️ Agrega al menos un medicamento');
@@ -13223,11 +13252,12 @@ async function saveGasto(fid){
       const medId=document.getElementById(iid+'_sel')?.value||'';
       let nombre=safeStr((document.getElementById(iid+'_n')?.value||'').trim(),200);
       if(!nombre&&medId){const med=D.meds.find(m=>m.id===medId);if(med)nombre=med.nombre;}
-      const qty=parseInt(document.getElementById(iid+'_q')?.value)||1;
+      const qty=Number(document.getElementById(iid+'_q').value);
       const precio=toCents(document.getElementById(iid+'_p')?.value);
       const doUpd=document.getElementById(iid+'_upd')?.checked!==false;
       if(!nombre){toast('⚠️ Ingresa el nombre del medicamento');valid=false;return;}
-      items.push({medId,nombre,qty,precio,doUpd});total+=precio;
+      if(!Number.isInteger(qty)||qty<1||!Number.isFinite(precio)||precio<0){toast('Verifica unidades y precio');valid=false;return;}
+      items.push({medId,nombre,qty,precio,doUpd,codigo:document.getElementById(iid+'_code')?.value||'',unidadesCaja:Number(document.getElementById(iid+'_pack')?.value)||null});total+=precio;
     });
     if(!valid)return;
     // Stamp medId from name-lookup on items that have a name but no medId (free-form entry)
@@ -13239,7 +13269,7 @@ async function saveGasto(fid){
     });
     const detalle=items.map(i=>`${i.nombre} x${i.qty}=S/.${fromCents(i.precio).toFixed(2)}`).join(' | ');
     const montoFinal=Math.max(0, total - descuento + movilidad);
-    const g={id:uid(),fecha,monto:montoFinal,categoria:cat,subcategoria:sub||'pastillas',formaPago:pago,detalle,notas,farmacia,foto,medItems:items,descuento,movilidad,updated_at:new Date().toISOString()};
+    const g={id:uid(),fecha,monto:montoFinal,categoria:cat,subcategoria:sub||'pastillas',formaPago:pago,detalle,notas,farmacia,foto,medItems:items,canal:document.getElementById(fid+'_canal')?.value.trim()||'',umbral:toCents(document.getElementById(fid+'_threshold')?.value),descuento,movilidad,updated_at:new Date().toISOString()};
     if (!(await checkDuplicateGate(D.gastos, montoFinal, fecha, 'gasto'))) return;
     D.gastos.push(g);
     let upd=0;
@@ -13288,11 +13318,11 @@ async function saveGasto(fid){
           m.stock=(m.stock||0)+stockAdded;
           if(sf>1)it._splitNote=`×${sf} (${it.qty} pastilla${it.qty>1?'s':''} = ${stockAdded} dosis)`;
           // Auto-fill farmacia and precio (keep cheapest unit price)
-          const unitPrice=it.qty>0?it.precio/it.qty:it.precio;
+          const unitPrice=it.qty>0?spCost(g,it)/it.qty:it.precio;
           if(unitPrice>0){
             const prevUnit=m.precio&&m.qty?(m.precio/1):m.precio||Infinity;
             if(unitPrice<prevUnit||!m.precio){
-              m.precio=it.precio;
+              m.precio=unitPrice;
               m.farmacia=farmacia||m.farmacia;
             }
           } else if(farmacia&&!m.farmacia){
@@ -13526,7 +13556,7 @@ function openEditCompraModal(g){
         <button data-gm-on-click="removeECItem" data-gm-self style="background:rgba(255,80,80,.18);border:1px solid rgba(255,80,80,.4);color:#fff;width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:var(--fs-xs)">✕</button>
       </div>
       <div class="fg mb8"><label class="fl">Nombre</label>
-        <input class="fc ec-nom" value="${it.nombre||''}" style="font-size:var(--fs-sm)">
+        <input class="fc ec-nom" value="${escHtml(it.nombre||'')}" style="font-size:var(--fs-sm)">
       </div>
       <div class="fr">
         <div><label class="fl">Cantidad (pastillas compradas)</label><input class="fc ec-qty" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" min="1" value="${it.qty||1}" style="font-size:var(--fs-sm)"></div>
@@ -13555,6 +13585,9 @@ function openEditCompraModal(g){
       <div class="sh mb8"><div class="st">💊 Medicamentos</div></div>
       <div id="ec-items">${itemRows}</div>
       <button class="btn btn-add btn-lg mb10" data-gm-on-click="addECItem">+ Agregar medicamento</button>
+      <div class="sp-cols"><label>Descuento S/<input type="number" step=".01" min="0" class="fc" id="ec-desc" data-gm-on-input="calcECTotal" value="${fromCents(g.descuento||0)}"></label>
+      <label>Delivery S/<input class="fc" type="number" step=".01" min="0" id="ec-fee" data-gm-on-input="calcECTotal" value="${fromCents(g.movilidad||0)}"></label></div>
+      <label>Canal<input id="ec-channel" class="fc" maxlength="60" value="${escHtml(g.canal||'')}"></label>
       <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
         <span class="fw6 tx-sm">TOTAL</span>
         <span class="f2 fw7 tx-acc" id="ec-total">S/. ${fromCents(+g.monto||0).toFixed(2)}</span>
@@ -13602,6 +13635,7 @@ function calcECTotal(){
      El sistema almacena en CENTAVOS enteros. toCents convierte correctamente. */
   let tot=0;
   document.querySelectorAll('#ec-items .ec-pre').forEach(el=>{tot+=toCents(el.value);});
+  tot+=toCents(document.getElementById('ec-fee').value)-toCents(document.getElementById('ec-desc').value);
   const el=document.getElementById('ec-total');
   if(el)el.textContent='S/. '+fromCents(tot).toFixed(2);
 }
@@ -13624,13 +13658,18 @@ function saveEditCompra(id){
     const nombre=(row.querySelector('.ec-nom')?.value||'').trim();
     const qty=parseInt(row.querySelector('.ec-qty')?.value)||1;
     const precio=toCents(row.querySelector('.ec-pre')?.value); // ← centavos, igual que saveGasto()
-    if(nombre)newItems.push({nombre,qty,precio,medId:''});
+    const prev=oldGasto.medItems[row.dataset.idx];
+    if(nombre)newItems.push({...((prev&&prev.nombre===nombre)?prev:{medId:''}),nombre,qty,precio});
   });
   if(!newItems.length)return toast('⚠️ Agrega al menos un medicamento');
+  const descuento=toCents(document.getElementById('ec-desc').value),movilidad=toCents(document.getElementById('ec-fee').value);
+  const canal=document.getElementById('ec-channel').value.trim();
+  if(descuento<0||movilidad<0||descuento>newItems.reduce((s,i)=>s+i.precio,0))return toast('Revisa descuento y envío');
 
   // ── ADJUST STOCK: reverse old, apply new ──
   const applyStockDelta=(items,sign)=>{
     items.forEach(it=>{
+      if(it.doUpd===false)return;
       const m=(it.medId?D.meds.find(x=>x.id===it.medId):null)||(it.nombre?D.meds.find(x=>x.nombre.toLowerCase()===it.nombre.toLowerCase()):null);
       if(!m)return;
       const sf=m.splitFactor||1;
@@ -13650,13 +13689,13 @@ function saveEditCompra(id){
 
   const total=newItems.reduce((s,i)=>s+i.precio,0);
   const detalle=newItems.map(i=>`${i.nombre} x${i.qty}=S/.${fromCents(i.precio).toFixed(2)}`).join(' | ');
-  D.gastos[idx]={...oldGasto,fecha,monto:total,farmacia,formaPago,notas,detalle,medItems:newItems};
+  D.gastos[idx]={...oldGasto,fecha,monto:total-descuento+movilidad,descuento,movilidad,canal,farmacia,formaPago,notas,detalle,medItems:newItems};
 
   // Update best price/farmacia
   newItems.forEach(it=>{
     const m=(it.medId?D.meds.find(x=>x.id===it.medId):null)||(it.nombre?D.meds.find(x=>x.nombre.toLowerCase()===it.nombre.toLowerCase()):null);
     if(m){
-      const up=it.qty>0?it.precio/it.qty:it.precio;
+      const up=it.qty>0?spCost(D.gastos[idx],it)/it.qty:it.precio;
       if(up>0&&(!m.precio||up<m.precio)){m.precio=up;m.farmacia=farmacia||m.farmacia;}
     }
   });
@@ -13803,7 +13842,7 @@ function onMedGlobalSearch(){
       D.gastos.filter(g=>g.categoria==='medicamentos'&&g.medItems&&g.medItems.length).forEach(g=>{
         g.medItems.forEach(it=>{
           if(it.nombre&&it.nombre.toLowerCase().trim()===(m.nombre||'').toLowerCase().trim()){
-            const monto=getSafeAmount(+it.precio||0);
+            const monto=fromCents(spCost(g,it));
             const precioUnit=(it.qty||1)>0?monto/(it.qty||1):0;
             compras.push({fecha:g.fecha,qty:it.qty||1,monto,precioUnit,farmacia:g.farmacia||'Sin especificar'});
           }
@@ -13881,7 +13920,7 @@ function medGridSelect(tab, icon, label, btn){
   const sub    = document.getElementById('med-subtitle');
   if(bcSep)  bcSep.style.display='inline';
   if(bcSect){ bcSect.style.display='inline'; bcSect.textContent=icon+' '+label; }
-  if(sub) sub.textContent='Toca "Inicio" para volver';
+  if(sub) sub.textContent='Volver al menú superior';
 
   // Slide out grid y mostrar panel
   const grid=document.getElementById('med-grid-wrap');
@@ -13993,6 +14032,55 @@ function _resolveMedFromItem(it){
   return null;
 }
 
+// Prorrateo del pedido en céntimos por acumulados. La suma coincide con el total.
+function spCost(g,item){
+ const rows=g.medItems||[],sum=rows.reduce((a,x)=>a+(+x.precio||0),0);
+ if(!sum)return 0;
+ const due=Math.max(0,sum-(+g.descuento||0)+(+g.movilidad||0));
+ let prior=0;
+ for(const row of rows){
+  const end=prior+(+row.precio||0);
+  if(row===item)return Math.round(end*due/sum)-Math.round(prior*due/sum);
+  prior=end;
+ }
+ return 0;
+}
+function spCoverage(m){
+ if(!(m.stock>0))return 'Agotado';
+ if(m.frecuencia!=='diaria'||!(m.dosisXdia>0||m.horario||m.dosis))return 'Sin pauta diaria definida';
+ const per=calcDailyConsume(m);
+ if(!(per>0))return 'Revisa la pauta';
+ const n=Math.floor(m.stock/per), d=new Date(todayISO()+'T12:00:00');
+ d.setDate(d.getDate()+n);
+ return (n?n+' días completos':'Menos de un día')+' · revisar '+d.toLocaleDateString('es-PE')+' · '+per+' unidades de stock/día';
+}
+function spChannel(g){
+ const store=getFarmacias().find(x=>x.id===g.farmacia)?.label||g.farmacia||'Sin farmacia';
+ return store+(g.canal?' · '+g.canal:'');
+}
+function spHistory(m,code=''){
+ const list=[];
+ for(const g of D.gastos){
+  if(!Array.isArray(g.medItems))continue;
+  for(const it of g.medItems){
+   if(code?it.codigo!==code:!(it.medId?it.medId===m.id:normMed(it.nombre)===normMed(m.nombre)))continue;
+   if(!(it.qty>0&&it.precio>0))continue;
+   list.push({it,g,unit:spCost(g,it)/it.qty,base:it.precio/it.qty,place:spChannel(g)});
+  }
+ }
+ return list.reverse().sort((a,b)=>b.g.fecha.localeCompare(a.g.fecha));
+}
+function normMed(v){return String(v||'').toLowerCase().trim()}
+function spCompare(history,current){
+ if(!history.length)return 'Sin compras anteriores para comparar.';
+ const best=history.reduce((a,b)=>a.unit<b.unit?a:b),last=history[0];
+ const money=x=>'S/ '+(x/100).toFixed(3);
+ const ref=current!=null?last:history[1],v=current??last.unit;
+ const change=ref&&ref.unit>0?100*(v/ref.unit-1):null;
+ const trend=change===null?'':Math.abs(change)<.05?' · Sin variación':(change>0?' · Subió ':' · Bajó ')+Math.abs(change).toFixed(1)+'% frente a la anterior';
+ return 'Mejor precio efectivo por unidad: '+money(best.unit)+' · '+best.place+' · '+fmtD(best.g.fecha)+'. Última compra: '+money(last.unit)+' · '+last.place+trend;
+}
+
 function getBestMedPrice(nombre,medId){
   // Prioridad: medId (estable ante renombres). Fallback: nombre (registros sin medId).
   let best=null;
@@ -14003,7 +14091,7 @@ function getBestMedPrice(nombre,medId){
       const byNombre=!it.medId&&nombre&&it.nombre&&it.nombre.toLowerCase()===nombre.toLowerCase();
       if(!byId&&!byNombre)return;
       const qty=it.qty||1;
-      const unitPrice=qty>0?(+it.precio||0)/qty:0;
+      const unitPrice=qty>0?spCost(g,it)/qty:0;
       if(unitPrice>0&&(!best||unitPrice<best.unitPrice)){
         best={unitPrice,farmacia:g.farmacia||it.farmacia||'',fecha:g.fecha};
       }
@@ -14202,13 +14290,13 @@ function renderStockBody(){
     el.style.padding='8px';
     el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+meds.map(m=>{
       const ratio=m.stockMin>0?m.stock/m.stockMin:2;
-      const low=ratio<=1,warn=ratio<=1.5&&!low;
+      const low=m.stock<=0||ratio<=1,warn=ratio<=1.5&&!low;
       const dl=daysLeftMed(m);
       const pIco={papa:'👴',mama:'👵',general:'🏠'}[m.paciente]||getMedIcon(m);
       return`<div style="background:var(--bg3);border:1px solid ${low?'rgba(255,80,80,.35)':warn?'rgba(245,158,11,.3)':'var(--border2)'};border-radius:var(--r);padding:10px;animation:scaleIn .2s ease">
         <div class="tx-xs tx-m mb4">${pIco} ${m.nombre}</div>
         <div class="f2 fw7" style="font-size:${(m.splitFactor||1)>1?'.95rem':'1.2rem'};color:${low?'var(--danger)':warn?'var(--warn)':'var(--accent3)'}">${(m.splitFactor||1)>1?stockDisplayTomas(m):stockDisplay(m)}</div>
-        <div class="tx-xs tx-m">· ${dl}d</div>
+        <div class="tx-xs tx-m">${escHtml(spCoverage(m))}</div>
         <div class="pbar" style="margin-top:6px"><div class="pf ${low?'pf-r':warn?'pf-a':'pf-b'}" style="width:${Math.min(100,m.stockMin>0?Math.round(m.stock/(m.stockMin*3)*100):50)}%"></div></div>
         <div class="sc-row" style="margin-top:6px">
           <button class="sbtn" data-gm-on-click="updStock" data-gm-args='["${m.id}",-1]'>−</button>
@@ -14222,7 +14310,7 @@ function renderStockBody(){
     el.style.padding='0';
     el.innerHTML=meds.map(m=>{
       const ratio=m.stockMin>0?m.stock/m.stockMin:2;
-      const low=ratio<=1,warn=ratio<=1.5&&!low;
+      const low=m.stock<=0||ratio<=1,warn=ratio<=1.5&&!low;
       const pct=Math.min(100,m.stockMin>0?Math.round(m.stock/(m.stockMin*3)*100):50);
       // FIX v9: indicador de cambio reciente de dosificación (últimos 7 días)
       const _dosisChanged=m._dosisAuditDate&&(new Date()-new Date(m._dosisAuditDate+'T00:00:00'))<7*864e5;
@@ -14241,7 +14329,7 @@ function renderStockBody(){
           <div style="flex:1"></div>
           <span class="tx-xs tx-m">Mín: ${stockMinDisplay(m)}</span>
         </div>
-        <div class="tx-xs ${low?'tx-r':''} mt4">${daysLeftStr(m)}</div>
+        <div class="tx-xs ${low?'tx-r':''} mt4">${escHtml(spCoverage(m))}</div>
         ${m.frecuencia==='diaria'?`<div style="font-size:var(--fs-sm);color:var(--text3);margin-top:2px">🔄 Último descuento auto: <b>${m.lastDeductDate?fmtD(m.lastDeductDate):'—'}</b></div>`:''}
         ${_dosisChanged?`<div style="font-size:var(--fs-sm);color:#f59e0b;margin-top:3px;padding:3px 6px;background:rgba(245,158,11,.1);border-radius:4px">⚠️ Dosificación cambiada el ${m._dosisAuditDate} — verifica el cálculo de días</div>`:''}
       </div>`; 
@@ -14738,7 +14826,7 @@ function renderMedReporte(){
       if(!priceMap[mapKey])priceMap[mapKey]={nombre:it.nombre,medId:it.medId||null,compras:[]};
       else if(it.medId&&priceMap[mapKey].nombre!==it.nombre)priceMap[mapKey].nombre=it.nombre;// sync name from latest entry
       const qty=it.qty||1;
-      const precioTotal=parseFloat(it.precio)||0;
+      const precioTotal=fromCents(spCost(g,it));
       const precioUnit=qty>0?precioTotal/qty:precioTotal;
       priceMap[mapKey].compras.push({precioUnit,precioTotal,qty,farmacia:g.farmacia||'?',fecha:g.fecha,formaPago:g.formaPago||''});
     });
@@ -14778,7 +14866,7 @@ function renderMedReporte(){
     <div id="rep-histcompras" class="rep-coll-body" style="overflow:hidden;transition:max-height .3s ease,opacity .3s ease;max-height:0;opacity:0">
       <div class="srch mb8" style="margin-top:6px"><input class="fc" id="rep-med-q" placeholder="Buscar medicamento para ver historial..." data-gm-on-input="filterRepMed"></div>
       <div id="rep-med-list" style="margin-bottom:10px">
-        ${priceCmp.length?priceCmp.map(x=>`<div class="li" data-gm-on-click="showMedPurchaseHistory" data-gm-args='["","${escAttr(x.nombre)}"]'>
+        ${priceCmp.length?priceCmp.map(x=>`<div class="li" data-gm-on-click="showMedPurchaseHistory" data-gm-args='["${escAttr(x.medId||'')}","${escAttr(x.nombre)}"]'>
           <div class="li-ic" style="background:rgba(167,139,250,.14);color:var(--accent2)">${getMedIcon(x)}</div>
           <div class="li-bd"><div class="li-t">${escHtml(x.nombre)}</div><div class="li-s">${x.compras.length} compra${x.compras.length>1?'s':''} · mejor S/.${x.compras.slice().sort((a,b)=>a.precioUnit-b.precioUnit)[0].precioUnit.toFixed(2)}/u</div></div>
           <span style="color:var(--text3);font-size:var(--fs-xs)">›</span>
@@ -14826,7 +14914,7 @@ function filterRepMed(){
       const mapKey2=it.medId||k;
       if(!priceMap[mapKey2])priceMap[mapKey2]={nombre:it.nombre,medId:it.medId||null,compras:[]};
       else if(it.medId&&priceMap[mapKey2].nombre!==it.nombre)priceMap[mapKey2].nombre=it.nombre;
-      priceMap[mapKey2].compras.push({precioUnit:(it.qty||1)>0?(+it.precio||0)/(it.qty||1):0,fecha:g.fecha});
+      priceMap[mapKey2].compras.push({precioUnit:(it.qty||1)>0?fromCents(spCost(g,it))/(it.qty||1):0,fecha:g.fecha});
     });
   });
   let list=Object.values(priceMap).filter(x=>x.compras.length>=1);
@@ -14834,7 +14922,7 @@ function filterRepMed(){
   list.sort((a,b)=>a.nombre.localeCompare(b.nombre));
   const el=document.getElementById('rep-med-list');
   if(!el)return;
-  el.innerHTML=list.length?list.map(x=>`<div class="li" data-gm-on-click="showMedPurchaseHistory" data-gm-args='["","${escAttr(x.nombre)}"]'>
+  el.innerHTML=list.length?list.map(x=>`<div class="li" data-gm-on-click="showMedPurchaseHistory" data-gm-args='["${escAttr(x.medId||'')}","${escAttr(x.nombre)}"]'>
     <div class="li-ic" style="background:rgba(167,139,250,.14);color:var(--accent2)">${getMedIcon(x)}</div>
     <div class="li-bd"><div class="li-t">${escHtml(x.nombre)}</div><div class="li-s">${x.compras.length} compra${x.compras.length>1?'s':''}</div></div>
     <span style="color:var(--text3);font-size:var(--fs-xs)">›</span>
@@ -14847,10 +14935,10 @@ function showMedPurchaseHistory(medId,nombre){
   D.gastos.filter(g=>g.categoria==='medicamentos'&&g.medItems&&g.medItems.length).forEach(g=>{
     g.medItems.forEach(it=>{
       const byId=medId&&it.medId&&it.medId===medId;
-      const byNombre=!it.medId&&nombre&&it.nombre&&it.nombre.toLowerCase()===nombre.toLowerCase();
+      const byNombre=(!medId||!it.medId)&&nombre&&it.nombre&&it.nombre.toLowerCase()===nombre.toLowerCase();
       const match=byId||byNombre;
       if(!match)return;
-      compras.push({fecha:g.fecha,qty:it.qty||1,precio:+it.precio||0,precioUnit:(it.qty||1)>0?(+it.precio||0)/(it.qty||1):0,farmacia:g.farmacia||'—',formaPago:g.formaPago||'—',gastoId:g.id});
+      compras.push({fecha:g.fecha,qty:it.qty||1,precio:spCost(g,it),precioUnit:(it.qty||1)>0?fromCents(spCost(g,it))/(it.qty||1):0,farmacia:g.farmacia||'—',formaPago:g.formaPago||'—',gastoId:g.id});
     });
   });
   compras.sort((a,b)=>b.fecha.localeCompare(a.fecha));
@@ -14863,7 +14951,7 @@ function showMedPurchaseHistory(medId,nombre){
     panel.scrollIntoView({behavior:'smooth',block:'nearest'});
     return;
   }
-  const bestPrice=last4.slice().sort((a,b)=>a.precioUnit-b.precioUnit)[0];
+  const bestPrice=compras.slice().sort((a,b)=>a.precioUnit-b.precioUnit)[0];
   panel.style.display='';
   panel.innerHTML=`
     <div style="background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border2);border-radius:var(--r);padding:14px;animation:slideInUp .25s ease">
@@ -14960,7 +15048,7 @@ function renderMedExportar(){
 // HISTORIAL DE COMPRAS - FUNCIONES MEJORADAS v63
 function getSafeAmount(precioRaw){
   const val=+precioRaw||0;
-  return val>999?fromCents(val):val;
+  return fromCents(val);
 }
 
 function renderMedHistorial(){
@@ -14973,7 +15061,7 @@ function renderMedHistorial(){
       const key=it.nombre.toLowerCase().trim();
       if(!medsMap[key]){medsMap[key]={id:it.medId||null,nombre:it.nombre,compras:[],precios:[],farmacias:{}};}
       const montoRaw=+it.precio||0;
-      const monto=getSafeAmount(montoRaw);
+      const monto=fromCents(spCost(g,it));
       const precioUnit=(it.qty||1)>0?monto/(it.qty||1):0;
       medsMap[key].compras.push({fecha:g.fecha,qty:it.qty||1,monto:monto,montoRaw:montoRaw,precioUnit:precioUnit,farmacia:g.farmacia||'Sin especificar',formaPago:g.formaPago||'—',gastoId:g.id,gastoOriginal:g});
       medsMap[key].precios.push({fecha:g.fecha,precio:precioUnit});
@@ -16675,14 +16763,14 @@ function renderMedConsultas(){
           enLista:false
         };
       }
-      const montoRaw=+it.precio||0;
+      const montoRaw=spCost(g,it);
       const qty=it.qty||1;
       const precioUnit=qty>0?montoRaw/qty:0;
       comprasMap[key].compras.push({
         fecha:g.fecha,
         qty:qty,
         precioUnit:precioUnit,
-        farmacia:g.farmacia||'Sin especificar'
+        farmacia:spChannel(g)
       });
     });
   });
@@ -16763,7 +16851,7 @@ function _cqRenderChecklist(q){
       ?`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(61,212,160,.15);color:var(--accent3);margin-left:5px">lista</span>`
       :`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(248,113,113,.12);color:#f87171;margin-left:5px">externo</span>`;
     const stockTxt=m._dmeds!=null?`<span style="font-size:var(--fs-xs);color:var(--text3);margin-left:4px">• stock:${m._dmeds.stock||0}</span>`:'';
-    return`<label style="display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+    return`<label style="display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s">
       <input type="checkbox" ${checked} style="accent-color:var(--accent2);width:15px;height:15px;flex-shrink:0" data-cq-key="${escAttr(key)}" data-gm-on-change="cqToggleMed" data-gm-args='["${escAttr(key)}"]'>
       <span style="font-size:var(--fs-sm);flex:1;line-height:1.3">${escHtml(m.nombre)}${badge}${stockTxt}</span>
       <span style="font-size:var(--fs-xs);color:var(--text3)">${m.compras.length>0?m.compras.length+' compra'+(m.compras.length>1?'s':''):'sin compras'}</span>
@@ -16848,7 +16936,7 @@ function _cqRenderResults(){
       stockHtml=`<div style="display:flex;align-items:center;gap:6px">
         <span style="font-size:var(--fs-sm);color:var(--text2)">📦 Stock:</span>
         <span style="font-weight:700;color:${col}">${stock} unid.</span>
-        ${low?`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(248,113,113,.12);color:#f87171">sin stock</span>`:warn?`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.12);color:#f59e0b">bajo</span>`:''}
+        ${low?`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(248,113,113,.12);color:#f87171">${stock>0?'stock bajo':'agotado'}</span>`:warn?`<span style="font-size:10px;padding:1px 6px;border-radius:99px;background:rgba(245,158,11,.12);color:#f59e0b">bajo</span>`:''}
       </div>`;
     } else {
       stockHtml=`<div style="font-size:var(--fs-sm);color:var(--text3)">📦 Stock: <em>no en lista</em></div>`;
@@ -16887,6 +16975,7 @@ function _cqRenderResults(){
         ${badgeLabel}
       </div>
       <div style="display:flex;flex-direction:column;gap:7px">
+        ${dm?escHtml(spCoverage(dm)):''}
         ${stockHtml}
         ${ultimaHtml}
         ${precioHtml}
@@ -16911,7 +17000,7 @@ function onHistorialMedSelect(){
       const key=it.nombre.toLowerCase().trim();
       if(!medsMap[key]){medsMap[key]={id:it.medId||null,nombre:it.nombre,compras:[],precios:[],farmacias:{}};}
       const montoRaw=+it.precio||0;
-      const monto=getSafeAmount(montoRaw);
+      const monto=fromCents(spCost(g,it));
       const precioUnit=(it.qty||1)>0?monto/(it.qty||1):0;
       medsMap[key].compras.push({fecha:g.fecha,qty:it.qty||1,monto:monto,montoRaw:montoRaw,precioUnit:precioUnit,farmacia:g.farmacia||'Sin especificar',formaPago:g.formaPago||'—',gastoId:g.id,gastoOriginal:g});
       medsMap[key].precios.push({fecha:g.fecha,precio:precioUnit});
@@ -16983,10 +17072,10 @@ function renderHistorialContent(meds,selectedMed){
       const _daysLeft=Math.round((_nextDate-_today)/(1000*60*60*24));
       const _nextStr=_nextDate.toLocaleDateString('es-PE',{day:'numeric',month:'short'});
       const _urgColor=_daysLeft<=3?'#ef4444':_daysLeft<=7?'#f59e0b':'var(--accent2)';
-      const _urgTxt=_daysLeft<0?`vencida hace ${Math.abs(_daysLeft)}d`:_daysLeft===0?'hoy':_daysLeft===1?'mañana':`en ${_daysLeft}d`;
+      const _urgTxt=_daysLeft<0?`estimada hace ${Math.abs(_daysLeft)}d`:_daysLeft===0?'hoy':_daysLeft===1?'mañana':`en ${_daysLeft}d`;
       _predHtml=`<div style="background:rgba(91,159,232,.08);border:1px solid rgba(91,159,232,.2);border-radius:var(--rs);padding:8px 11px;margin-bottom:10px;display:flex;align-items:center;gap:8px"><span style="font-size:var(--fs-md)">📆</span><div style="flex:1"><div style="font-size:var(--fs-xs);color:var(--text3)">Próxima compra estimada</div><div style="font-size:var(--fs-sm);font-weight:600;color:${_urgColor}">${_nextStr} <span style="font-weight:400;color:${_urgColor};opacity:.85">(${_urgTxt})</span></div></div><div style="font-size:var(--fs-xs);color:var(--text3);text-align:right">cada~${_avgDays}d</div></div>`;
     }
-    html+=`<div style="background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border2);border-radius:var(--r);padding:14px;margin-bottom:14px"><div class="fw6 tx-sm mb10" style="border-bottom:1px solid var(--border2);padding-bottom:10px">💊 ${escHtml(med.nombre)}</div>${_predHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px"><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Total</div><div class="fw7 tx-acc">${compras.length}</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Gasto</div><div class="fw7 tx-acc">S/.${totalGasto.toFixed(2)}</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Cantidad</div><div class="fw7">${cantidadTotal} u.</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Prom/mes</div><div class="fw7">S/.${promedioMensual.toFixed(2)}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px"><div style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:var(--rs);padding:8px;text-align:center;cursor:pointer;font-size:var(--fs-xs)" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="mejor"><div style="color:#059669">Mejor</div><div class="fw7" style="color:#10b981">S/.${mejorPrecio.precioUnit.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${mejorPrecio.farmacia}</div><div style="font-size:var(--fs-2xs);margin-top:2px;opacity:.6">📋 Ver</div></div><div style="background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.35);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div style="color:#60a5fa">Promedio</div><div class="fw7 tx-acc">S/.${promedioPrecio.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${compras.length} comp.</div></div><div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);border-radius:var(--rs);padding:8px;text-align:center;cursor:pointer;font-size:var(--fs-xs)" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="peor"><div style="color:#f87171">Peor</div><div class="fw7" style="color:#ef4444">S/.${peorPrecio.precioUnit.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${peorPrecio.farmacia}</div><div style="font-size:var(--fs-2xs);margin-top:2px;opacity:.6">📋 Ver</div></div></div><div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:10px"><div class="fw6 tx-sm mb6">📈 Evolución</div><canvas id="chart-historial-${encodeURIComponent(med.nombre)}" height="150"></canvas></div>${farmacias.length?`<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:10px"><div class="fw6 tx-sm mb6">🏪 Farmacias</div>${farmacias.map(([f,cnt])=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:var(--fs-xs)"><div style="background:var(--border2);border-radius:100%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-2xs)">${cnt}</div><span style="flex:1">${escHtml(f)}</span><div style="background:var(--border);height:3px;width:40%;border-radius:2px"><div style="background:var(--accent2);height:100%;width:${(cnt/Math.max(...farmacias.map(x=>x[1])))*100}%"></div></div></div>`).join('')}</div>`:''}<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:0;overflow:hidden"><div class="fw6 tx-sm" style="padding:8px 10px;border-bottom:1px solid var(--border2);font-size:var(--fs-xs)">📅 Compras</div><div style="max-height:250px;overflow-y:auto">${compras.map((c,i)=>{const _esMejor=Math.abs(c.precioUnit-_mejorPrecioUnit)<0.001;const _badgeMejor=_esMejor?`<span style="background:rgba(52,211,153,.2);color:#059669;padding:1px 5px;border-radius:99px;font-size:var(--fs-2xs);font-weight:600;margin-left:4px">★ mejor</span>`:'';return`<div style="padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:var(--fs-xs);transition:background .2s" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="compra${i}" onmouseover="this.style.background='var(--bg2)'" onmouseout="this.style.background=''"><div class="flex fb" style="margin-bottom:3px"><span class="fw6">${fmtD(c.fecha)}</span><span style="display:flex;align-items:center">${i===0?'<span class="badge tx-xs" style="font-size:var(--fs-2xs)">Última</span>':'<span class="badge tx-xs" style="font-size:var(--fs-2xs);opacity:.55">#'+(i+1)+'</span>'}${_badgeMejor}</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div><div class="tx-m">📊</div><div>${c.qty}u.</div></div><div><div class="tx-m">💰</div><div class="fw6">S/.${c.monto.toFixed(2)}</div></div><div><div class="tx-m">🏪</div><div>${escHtml(c.farmacia).substring(0,10)}</div></div></div></div>`;}).join('')}</div></div></div>`;
+    html+=`<div style="background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border2);border-radius:var(--r);padding:14px;margin-bottom:14px"><div class="fw6 tx-sm mb10" style="border-bottom:1px solid var(--border2);padding-bottom:10px">💊 ${escHtml(med.nombre)}</div>${escHtml(spCompare(spHistory(med)))}${_predHtml}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px"><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Total</div><div class="fw7 tx-acc">${compras.length}</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Gasto</div><div class="fw7 tx-acc">S/.${totalGasto.toFixed(2)}</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Cantidad</div><div class="fw7">${cantidadTotal} u.</div></div><div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div class="tx-m">Prom/mes</div><div class="fw7">S/.${promedioMensual.toFixed(2)}</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px"><div style="background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);border-radius:var(--rs);padding:8px;text-align:center;cursor:pointer;font-size:var(--fs-xs)" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="mejor"><div style="color:#059669">Mejor</div><div class="fw7" style="color:#10b981">S/.${mejorPrecio.precioUnit.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${mejorPrecio.farmacia}</div><div style="font-size:var(--fs-2xs);margin-top:2px;opacity:.6">📋 Ver</div></div><div style="background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.35);border-radius:var(--rs);padding:8px;text-align:center;font-size:var(--fs-xs)"><div style="color:#60a5fa">Promedio</div><div class="fw7 tx-acc">S/.${promedioPrecio.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${compras.length} comp.</div></div><div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);border-radius:var(--rs);padding:8px;text-align:center;cursor:pointer;font-size:var(--fs-xs)" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="peor"><div style="color:#f87171">Peor</div><div class="fw7" style="color:#ef4444">S/.${peorPrecio.precioUnit.toFixed(2)}</div><div class="tx-m" style="font-size:var(--fs-xs)">${peorPrecio.farmacia}</div><div style="font-size:var(--fs-2xs);margin-top:2px;opacity:.6">📋 Ver</div></div></div><div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:10px"><div class="fw6 tx-sm mb6">📈 Evolución</div><canvas id="chart-historial-${encodeURIComponent(med.nombre)}" height="150"></canvas></div>${farmacias.length?`<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px;margin-bottom:10px"><div class="fw6 tx-sm mb6">🏪 Farmacias</div>${farmacias.map(([f,cnt])=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:var(--fs-xs)"><div style="background:var(--border2);border-radius:100%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--fs-2xs)">${cnt}</div><span style="flex:1">${escHtml(f)}</span><div style="background:var(--border);height:3px;width:40%;border-radius:2px"><div style="background:var(--accent2);height:100%;width:${(cnt/Math.max(...farmacias.map(x=>x[1])))*100}%"></div></div></div>`).join('')}</div>`:''}<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:0;overflow:hidden"><div class="fw6 tx-sm" style="padding:8px 10px;border-bottom:1px solid var(--border2);font-size:var(--fs-xs)">📅 Compras</div><div style="max-height:250px;overflow-y:auto">${compras.map((c,i)=>{const _esMejor=Math.abs(c.precioUnit-_mejorPrecioUnit)<0.001;const _badgeMejor=_esMejor?`<span style="background:rgba(52,211,153,.2);color:#059669;padding:1px 5px;border-radius:99px;font-size:var(--fs-2xs);font-weight:600;margin-left:4px">★ mejor</span>`:'';return`<div style="padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:var(--fs-xs);transition:background .2s" data-gm-on-click="showCompraDetail" data-gm-self data-med-nombre="${escAttr(med.nombre)}" data-tipo="compra${i}"><div class="flex fb" style="margin-bottom:3px"><span class="fw6">${fmtD(c.fecha)}</span><span style="display:flex;align-items:center">${i===0?'<span class="badge tx-xs" style="font-size:var(--fs-2xs)">Última</span>':'<span class="badge tx-xs" style="font-size:var(--fs-2xs);opacity:.55">#'+(i+1)+'</span>'}${_badgeMejor}</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><div><div class="tx-m">📊</div><div>${c.qty}u.</div></div><div><div class="tx-m">💰</div><div class="fw6">S/.${c.monto.toFixed(2)}</div></div><div><div class="tx-m">🏪</div><div>${escHtml(c.farmacia).substring(0,10)}</div></div></div></div>`;}).join('')}</div></div></div>`;
   });
   return html;
 }
@@ -17004,7 +17093,7 @@ function showCompraDetail(el){
     g.medItems.forEach(it=>{
       if(it.nombre && (it.nombre===medNombre || it.nombre.toLowerCase().trim()===medNombre.toLowerCase().trim())){
         const montoRaw=+it.precio||0;
-        const monto=getSafeAmount(montoRaw);
+        const monto=fromCents(spCost(g,it));
         const precioUnit=(it.qty||1)>0?monto/(it.qty||1):0;
         compras.push({fecha:g.fecha,qty:it.qty||1,monto:monto,montoRaw:montoRaw,precioUnit:precioUnit,farmacia:g.farmacia||'Sin especificar',formaPago:g.formaPago||'—',gastoId:g.id});
       }
@@ -17035,7 +17124,7 @@ function renderHistorialChart(med){
   med.precios.forEach(p=>{if(!dataByDate[p.fecha])dataByDate[p.fecha]=[];dataByDate[p.fecha].push(p.precio);});
   const fechas=Object.keys(dataByDate).sort();
   const precios=fechas.map(f=>dataByDate[f].reduce((a,b)=>a+b,0)/dataByDate[f].length);
-  const existingChart=Chart.instances.find(c=>c.canvas===canvas);
+  const existingChart=window.Chart?.getChart?.(canvas);
   if(existingChart)existingChart.destroy();
   new Chart(canvas,{type:'line',data:{labels:fechas.map(f=>fmtD(f)),datasets:[{label:'Precio (S/.)',data:precios,borderColor:'var(--accent)',backgroundColor:'rgba(74,143,212,.1)',fill:true,tension:0.4,pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'var(--accent)',pointBorderColor:'#fff',pointBorderWidth:2,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(0,0,0,.8)',padding:8,titleColor:'#fff',bodyColor:'#fff',borderColor:'var(--accent)',borderWidth:1,callbacks:{label:function(ctx){return'S/.'+ctx.parsed.y.toFixed(2)+'/u';}}}},scales:{y:{display:false},x:{display:false}}}});
 }
@@ -17791,7 +17880,7 @@ function repGridSelect(id, icon, label, btn){
   if(bcSep)  bcSep.style.display='inline';
   if(bcSect){ bcSect.style.display='inline'; bcSect.textContent=icon+' '+label; }
   if(bcInit) bcInit.style.opacity='1';
-  if(sub) sub.textContent='Toca "Inicio" para volver';
+  if(sub) sub.textContent='Volver al menú superior';
   // ocultar grid con animación
   setTimeout(()=>{
     if(grid){
@@ -17862,6 +17951,7 @@ function repTab(t,btn){
     case'prest-resumen':el.innerHTML=renderRepPrestResumen();break;
     case'prest-tabla':el.innerHTML=renderRepPrestTabla();break;
     case'prest-kpis':el.innerHTML=renderRepPrestKPIs();break;
+    case'prest-flujo':el.innerHTML=renderRepPrestFlujo();break;
     case'ciclosTarjeta':el.innerHTML=rpCiclosTarjeta();initChart(initCiclosChart);break;
   }
 }
@@ -19925,7 +20015,7 @@ function renderCardCycleComparison(){
       <div style="font-size:var(--fs-sm);color:var(--text3);margin-top:1px">Ciclos de tarjetas · gastos vs pagos</div>
     </div>
     <div style="display:flex;gap:6px">
-      <button data-gm-on-click="cardViewPrev" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(91,159,232,.25);background:rgba(91,159,232,.08);color:var(--text2);font-size:var(--fs-md);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s" onmouseover="this.style.background='rgba(91,159,232,.18)'" onmouseout="this.style.background='rgba(91,159,232,.08)'">‹</button>
+      <button data-gm-on-click="cardViewPrev" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(91,159,232,.25);background:rgba(91,159,232,.08);color:var(--text2);font-size:var(--fs-md);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s">‹</button>
       <button data-gm-on-click="cardViewNext" style="width:32px;height:32px;border-radius:8px;border:1px solid ${isCurrentMonth?'rgba(255,255,255,.06)':'rgba(91,159,232,.25)'};background:${isCurrentMonth?'rgba(255,255,255,.02)':'rgba(91,159,232,.08)'};color:${isCurrentMonth?'var(--text3)':'var(--text2)'};font-size:var(--fs-md);cursor:${isCurrentMonth?'not-allowed':'pointer'};display:flex;align-items:center;justify-content:center;transition:.15s" ${isCurrentMonth?'disabled':''}>›</button>
     </div>
   </div>
@@ -25848,20 +25938,20 @@ document.addEventListener('DOMContentLoaded',()=>{setTimeout(restoreDashCollapse
       }
     }catch(e){}
   },3000);
-  // v20: hide AI scan button if no API key configured
-  setTimeout(()=>{
-    try{
-      const hasKey=(typeof D!=='undefined'&&D.config&&D.config.googleAiKey&&D.config.googleAiKey.length>10);
-      const scanBtn=document.querySelector('.ri-scan-btn');
-      if(scanBtn){
-        if(!hasKey){
-          scanBtn.title='Activa el escáner IA en Configuración → IA';
-          scanBtn.style.opacity='0.45';
-          scanBtn.querySelector('.ri-scan-lbl').textContent='Activar IA';
-        }
-      }
-    }catch(e){}
-  },1200);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   /* FIX HIGH v3.1 — Guardar ref de setInterval para evitar acumulación.
    * REGLA: Siempre guarda la ref en window._gm* para poder clearInterval().
    *        Verifica si ya existe antes de crear uno nuevo (patrón singleton). */
@@ -25961,47 +26051,65 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(seedFalabellaLoan,60
 function renderDailyWidget(){
   const el=document.getElementById('daily-widget');
   if(!el)return;
-  const today=todayISO();
-  const tg=D.gastos.filter(g=>g.fecha===today);
-  const tt=tg.reduce((s,g)=>s+(+g.monto||0),0);
-  const mk=curMk();
+
+
+
+  const mk=mkOf(todayISO());
   const budget=D.budgets?.medicamentos||0;
-  const mgMed=D.gastos.filter(g=>mkOf(g.fecha)===mk&&g.cat==='medicamentos');
+  const mgMed=D.gastos.filter(g=>mkOf(g.fecha)===mk&&(g.categoria||g.cat)==='medicamentos');
   const spentMed=mgMed.reduce((s,g)=>s+(+g.monto||0),0);
-  const low=D.meds.filter(m=>daysLeftMed(m)>0&&daysLeftMed(m)<=5);
-  const agotado=D.meds.filter(m=>(m.stock||0)<=(m.stockMin||0));
+  const limit=Number(D.config.stockAlertDays)||7;
+  const groups=[[],[],[],[]];
+  for(const m of D.meds){
+    const units=Number(m.stock)||0, days=m.frecuencia==='diaria'&&(m.dosisXdia>0||m.horario||m.dosis)?Math.floor(units/calcDailyConsume(m)):Infinity;
+    const group=units<=0?0:units<=Number(m.stockMin||0)?1:days<=Math.min(5,limit)?2:days<=limit?3:-1;
+    if(group>=0)groups[group].push(m);
+  }
+  const count=groups[0].length+groups[1].length+groups[2].length+groups[3].length;
+
   // Best day to buy
   const now=new Date();
   const timings=(D.cards||[]).map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.score-a.score);
   const best=timings[0];
   let buyTip='';
-  if(best&&best.score>=70)buyTip=`<div style="font-size:var(--fs-sm);color:var(--accent3);margin-top:4px">⚡ Hoy es buen momento para comprar con ${(best.card?.nombre||'').charAt(0).toUpperCase()+(best.card?.nombre||'').slice(1)}</div>`;
-  else if(best)buyTip=`<div style="font-size:var(--fs-sm);color:var(--text3);margin-top:4px">⏳ Mejor esperar ${best.dUntilCierre}d para mejor timing</div>`;
+  if(best&&best.score>=70)buyTip=`<div style="font-size:var(--fs-sm);color:var(--accent3);margin-top:4px">⚡ Hoy es buen momento para comprar con ${escHtml(best.card?.nombre||'')}</div>`;
+  else if(best)buyTip=`<div style="font-size:var(--fs-sm);color:var(--text3);margin-top:4px">⏳ Mejor esperar ${best.dUntilCierre}d para comprar</div>`;
 
-  const alerts=[];
-  if(agotado.length)alerts.push(`<span style="color:var(--danger)">🚨 ${agotado.length} sin stock</span>`);
-  if(low.length)alerts.push(`<span style="color:var(--warn)">⚠️ ${low.length} med${low.length>1?'s':''} quedan ≤5 días</span>`);
+  const labels=['Agotados','En el mínimo o por debajo','Hasta '+Math.min(5,limit)+' días','De 6 a '+limit+' días'];
+  const rows=groups.map((items,i)=>items.length?`
+    <details><summary>${labels[i]} · ${items.length}</summary>
+    ${items.map(m=>escHtml(m.nombre)+' · '+escHtml(String(stockDisplay(m)))+' · '+escHtml(spCoverage(m))+' · '+escHtml(m.dosis||'')+' · '+escHtml(m.paciente||'')).join('<br>')}</details>`:'').join('');
+  el.innerHTML=`<section class="sp-stock">
+    <div><b>Medicamentos · ${count} por revisar</b><button data-gm-on-click="nav" data-gm-args='["stock"]'>Ver stock ›</button></div>
+    ${rows||'Sin alertas de stock'}
+    ${budget>0?`<p>Mes actual · ${fmtM(spentMed)} de ${fmtM(budget)}</p>`:''}
+    ${rows?`<details><summary>Compartir por WhatsApp</summary>
+      <button data-gm-on-click="waLowStock">Stock bajo</button>
+      <button data-gm-on-click="waStockVencer">Compra en ≤${limit} días</button></details>`:''}
+    ${buyTip}</section>`;
 
-  el.innerHTML=`<div style="background:linear-gradient(135deg,rgba(91,159,232,.1),rgba(62,223,170,.06));border:1px solid rgba(91,159,232,.15);border-radius:var(--r);padding:14px;margin-bottom:10px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
-      <div>
-        <div style="font-size:var(--fs-sm);color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Hoy</div>
-        <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-2xl);color:var(--text)">${fmtM(tt)}</div>
-        ${budget>0?`<div style="font-size:var(--fs-sm);color:var(--text2)">Meds mes: ${fmtM(spentMed)} de ${fmtM(budget)}</div>`:''}
-      </div>
-      <div style="text-align:right">
-        <div style="font-size:var(--fs-sm);color:var(--text3)">Stock crítico</div>
-        <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-xl);color:${agotado.length?'var(--danger)':'var(--accent3)'}">${agotado.length+low.length}</div>
-      </div>
-    </div>
-    ${alerts.length?`<div style="font-size:var(--fs-sm);display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">${alerts.join('')}</div>`:''}
-    ${buyTip}
-  </div>`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 /* Plugin registration — daily widget (v74: reemplaza monkey-patch _origRenderDash) */
 renderDash._addPlugin=fn=>_dashPlugins.push(fn);
-renderDash._addPlugin(()=>setTimeout(renderDailyWidget,50));
+renderDash._addPlugin(renderDailyWidget);
 
 /* ══════════════════════════════════════════════════════════════
    FEATURE 3 — NOTIFICACIONES INTELIGENTES (in-app badge)
@@ -26013,9 +26121,14 @@ function checkSmartNotifications(){
 
   // Stock crítico
   D.meds.forEach(m=>{
-    const d=daysLeftMed(m);
-    if((m.stock||0)<=(m.stockMin||0))alerts.push({type:'danger',icon:'🚨',title:`${m.nombre} sin stock`,body:'Necesitas comprar urgente'});
-    else if(d>0&&d<=3)alerts.push({type:'warn',icon:'⏰',title:`${m.nombre} — solo ${d} días`,body:'Programa la compra pronto'});
+    const daily=m.frecuencia==='diaria'&&(m.dosisXdia>0||m.horario||m.dosis);
+    const d=daily?Math.floor((m.stock||0)/calcDailyConsume(m)):Infinity;
+    const out=!(m.stock>0);
+    if(out||m.stock<=Number(m.stockMin||0)||d<=(D.config.stockAlertDays||7)){
+      alerts.push({type:out?'danger':'warn',icon:out?'🚨':'⏰',title:escHtml(m.nombre)+(out?' · agotado':' · reponer'),body:escHtml([m.paciente,m.dosis,spCoverage(m)].filter(Boolean).join(' · '))});
+    }
+
+
   });
 
   // Cierre de tarjeta próximo
@@ -26032,7 +26145,7 @@ function checkSmartNotifications(){
   Object.keys(D.budgets||{}).forEach(cat=>{
     const budget=D.budgets[cat];
     if(!budget||budget<=0)return;
-    const spent=D.gastos.filter(g=>mkOf(g.fecha)===mk&&g.cat===cat).reduce((s,g)=>s+(+g.monto||0),0);
+    const spent=D.gastos.filter(g=>mkOf(g.fecha)===mk&&(g.categoria||g.cat)===cat).reduce((s,g)=>s+(+g.monto||0),0);
     const pct=spent/budget;
     if(pct>=0.85&&pct<1)alerts.push({type:'warn',icon:'📊',title:`Presupuesto ${cat} al ${Math.round(pct*100)}%`,body:`Quedan ${fmtM(budget-spent)} para fin de mes`});
     else if(pct>=1)alerts.push({type:'danger',icon:'🔴',title:`Presupuesto ${cat} excedido`,body:`+${fmtM(spent-budget)} sobre el límite`});
@@ -27115,14 +27228,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     checkAchievements();
   });
 
-  // Add daily widget placeholder to dash
-  const dash=document.getElementById('scr-dash');
-  if(dash){
-    const wDiv=document.createElement('div');
-    wDiv.id='daily-widget';
-    dash.insertBefore(wDiv,dash.firstChild);
-    renderDailyWidget();
-  }
+  renderDailyWidget();
+
+
+
+
+
+
+
 
   // Initial streak update
   setTimeout(()=>{updateStreak();checkAchievements();},500);
@@ -27262,7 +27375,7 @@ function cfgGridSelect(id,icon,label,btn){
   const sub    = document.getElementById('cfg-subtitle');
   if(bcSep)  bcSep.style.display='inline';
   if(bcSect){ bcSect.style.display='inline'; bcSect.textContent=icon+' '+label; }
-  if(sub) sub.textContent='Toca "Inicio" para volver';
+  if(sub) sub.textContent='Volver al menú superior';
 
   // After brief flash, slide grid closed and show panel
   const grid=document.getElementById('cfg-grid-wrap');
@@ -28108,6 +28221,7 @@ window.renderStockInforme = renderStockInforme;
 
   /* Convierte un <select class="fc"> en custom dropdown */
   function wrapSelect(sel){
+    if(sel.closest('#sp-reader'))return;
     if(sel._cselWrapped) return;
     sel._cselWrapped = true;
 
@@ -31473,4 +31587,456 @@ function _impDoMeds(rows, statusEl) {
 
 
 
+<style>
+/* Controles de revisión y navegación */
+.sp-stock,.sp-month,.sp-panel,#sp-reader{background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:18px;padding:14px;margin:0 0 12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.sp-stock>div:first-child,.sp-net,.sp-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sp-net strong{display:block;font:700 26px var(--font2);font-variant-numeric:tabular-nums}
+.sp-month #dash-stats{margin:4px 0;gap:8px}
+.sp-month #dash-stats .sc,#dash-strip .sc{min-width:0;padding:12px;text-align:left;font-family:inherit;color:var(--text);border-radius:14px}
+.sp-month #dash-stats .sv,#dash-strip .sv{font-size:clamp(16px,4.7vw,22px);overflow-wrap:anywhere}
+.sp-month .si,#dash-strip .si{display:none}
+.sp-stock summary,.sp-month summary,.sp-panel summary,#sp-reader summary{padding:9px 0;cursor:pointer;color:var(--text2)}
+.sp-month button,.sp-stock button,.sp-panel button,#sp-reader button,.sp-health button,.sp-btn{cursor:pointer;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:9px 11px;color:var(--accent2);font:600 14px var(--font);min-height:42px}
+#sp-budget button,.sp-btn{width:100%;margin-top:6px}
+.sp-panel .fc,#sp-reader .fc,.sp-filter{width:100%;min-width:0;font-size:16px;min-height:44px;margin:4px 0 9px}
+.sp-panel label,#sp-reader label{display:block;font-size:13px;font-weight:600;color:var(--text2)}
+.sp-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.sp-panel small,#sp-reader small{display:block;color:var(--text2);font-size:13px;line-height:1.5}
+#sp-reader{width:min(96vw,480px);max-height:91dvh;margin:auto;overscroll-behavior:contain;overflow:auto}
+#sp-reader::backdrop{background:rgba(0,0,0,.72)}
+#sp-reader .sp-primary,.sp-panel .sp-primary{display:block;width:100%;background:var(--accent3);color:var(--bg);margin-top:9px}
+#sp-reader [aria-pressed=true],.sp-health [aria-current]{background:var(--accent2);color:var(--bg)}
+#sp-reader [hidden],.sp-panel [hidden],.sp-hidden{display:none!important}
+#sp-reader img{width:100%;max-height:180px;object-fit:contain}
+#sp-reader textarea{min-height:96px}
+#sp-reader button:disabled{opacity:.5}
+#sp-reader [role=status],.sp-price{color:var(--accent3);margin:8px 0}
+#sp-reader .sp-error,.sp-error{color:var(--danger)!important}
+#scr-reg>div:first-child{flex-wrap:wrap;gap:8px}
+#scr-reg .ri-scan-btn{opacity:1;min-height:42px}
+#scr-reg .ri-scan-lbl{display:inline}
+#scr-reg .rm-bar,#prest-subnav,.sp-health{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.sp-health button{flex:auto;padding-inline:6px}
+#scr-reg .rm-btn,#prest-subnav button{flex:1 1 auto;min-height:42px}
+.scr .tabs,.scr .sub-tabbar,.scr .listas-subtabs{height:auto;display:flex;flex-wrap:wrap;overflow:visible;gap:5px}
+.scr :is(.tb,.sub-tab,.listas-stab){min-height:40px;flex:1 1 auto;padding:7px 9px;white-space:normal}
+.scr [id$="-dense-grid"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.scr [id$="-dense-grid"] button{min-width:0;min-height:68px;height:auto;padding:8px 3px!important;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.scr [id$="-dense-grid"] button span:last-child{font-size:13px!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.23}
+.scr [id$="-dense-grid"] .grid-group-lbl{grid-column:1/-1}
+[id$="-bc-inicio"]{padding:10px 0}
+.sp-filter{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:12px;padding:9px 12px}
+@media(max-width:380px){#scr-dash>div:first-child{flex-wrap:wrap;gap:6px}.scr [id$="-dense-grid"] button span:last-child{font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<script nonce="hv6JMYJSASaXChliLedhOFd-4uTyqQn2AQtkcDdj6V8">
+// Destinos reales y términos de búsqueda de los paneles secundarios.
+(()=>{
+ const names={
+ med:['Medicamentos','Insumos','Existencias','Precios y compras','Exportar','Historial','Consultas'],
+ rep:['Tendencia','Categorías','Ingresos y gastos','Recurrentes','Tarjetas','Tarjetas e ingresos','Plan de pagos','Indicadores','Ciclos de tarjeta','Presupuesto','Proyección','Salud financiera','Comparar','Medicamentos','Préstamos','Flujo de deuda'],
+ mas:['Presupuesto','Gestión financiera','Metas','Préstamos','Balance','Exportar','Comparar ciclos','EsSalud'],
+ cfg:['Panel de tarjetas','Editar tarjetas','Límites por ciclo','Listas','Alertas','Gastos fijos','Galería','Supabase','Claves de IA','Borrar datos','Seguridad']};
+ const extra={presupuesto:'mensual anual medicamentos por ciclo',gesfin:'simulador flujo proyeccion caja metricas ciclos',listas:'categorias subcategorias formas pago fuentes farmacias',exportar:'whatsapp google sheets respaldo nube dominical',prestamos:'indicadores tabla detalle cuotas pagos',essalud:'seguro ingreso reporte nuevo',seguridad:'pin',firebase:'sincronizar copia',stock:'inventario',reporte:'historial cajas'};
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ for(const [key,labels] of Object.entries(names)){
+   const grid=document.getElementById(key+'-dense-grid');
+   const input=document.createElement('input');
+   input.className='sp-filter';input.type='search';input.placeholder='Buscar en este menú';input.setAttribute('aria-label',input.placeholder);
+   const msg=document.createElement('small');msg.setAttribute('role','status');if(key!=="med")grid.before(input,msg);
+   let i=0;
+   for(const btn of grid.querySelectorAll('button')){
+     const args=JSON.parse(btn.dataset.gmArgs||'[]');
+     const lbl=btn.classList.contains('sp-reports')?'Reportes':labels[i++];
+     if(!lbl)continue;
+     btn.lastElementChild.textContent=lbl;
+     if(args.length===3){args[2]=lbl;btn.dataset.gmArgs=JSON.stringify(args)}
+     btn.dataset.terms=norm(lbl+' '+args[0]+' '+(extra[args[0]]||''));
+   }
+   input.oninput=()=>{
+     const q=norm(input.value.trim());
+     let heading=null,count=0;
+     for(const el of grid.children){
+       if(el.classList.contains('grid-group-lbl')){heading=el;el.classList.add('sp-hidden');continue}
+       if(!el.matches('button'))continue;
+       const show=el.dataset.terms.includes(q);
+       el.classList.toggle('sp-hidden',!show);
+       if(show){count++;heading?.classList.remove('sp-hidden')}
+     }
+     msg.textContent=count?'':'Sin coincidencias. Prueba otro término.';
+   };
+   grid.addEventListener('click',()=>{input.value='';input.oninput()});
+ }
+ if(document.querySelector('.sp-health')){
+  document.querySelector('#nav-med .nl').textContent='Salud';
+  document.querySelector('#nav-med').setAttribute('aria-label','Salud');
+  document.addEventListener('click',e=>{
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const action=e.target.closest('button')?.dataset.gmOnClick;
+   if(['prevMonth','nextMonth'].includes(action)){
+    const x=action==='nextMonth'?20:-20;
+    document.querySelector('.sp-month').animate([{transform:'translateX('+x+'px)',opacity:.5},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
+   }
+  });
+ }
+})();
+// Captura local. Las fotos y el texto OCR no se envían a proveedores de IA.
+const SP=(()=>{
+const by=id=>document.getElementById(id), norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const dlg=document.createElement('dialog');dlg.id='sp-reader';document.body.append(dlg);
+const cdn='https://cdn.jsdelivr.net/npm/';
+let recog,engine,pending,session=0;
+function status(s,err=false){if(!by('sp-msg'))return;by('sp-msg').textContent=s;by('sp-msg').classList.toggle('sp-error',err)}
+function load(src,hash){
+ return new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.crossOrigin='anonymous';tag.integrity='sha384-'+hash;tag.src=cdn+src;
+  tag.onload=resolve;tag.onerror=reject;document.head.append(tag);
+ });
+}
+async function canvas(file){
+ if(!file)throw Error('Falta la foto');
+ const image=await createImageBitmap(file);
+ const scale=Math.min(1,2400/Math.max(image.width,image.height));
+ const c=document.createElement('canvas');c.width=image.width*scale;c.height=image.height*scale;
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.filter='grayscale(1) contrast(1.22)';ctx.drawImage(image,0,0,c.width,c.height);image.close();return c;
+}
+async function ocr(files,id){
+ if(!window.Tesseract)await load('tesseract.js@6.0.1/dist/tesseract.min.js','r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED');
+ if(id!==session)return;
+ engine=await Tesseract.createWorker('spa',1,{workerPath:cdn+'tesseract.js@6.0.1/dist/worker.min.js',corePath:cdn+'tesseract.js-core@6.0.0',langPath:cdn+'@tesseract.js-data/spa@1.0.0/4.0.0_best_int',errorHandler:err=>{if(id===session)status('Motor no disponible. Puedes escribir o dictar.',true)}});
+ const chunks=[];
+ for(const f of files){
+  if(id!==session)return;
+  status('Leyendo foto '+(chunks.length+1)+' de '+files.length+'…');
+  const r=await engine.recognize(await canvas(f));chunks.push(r.data.text);
+ }
+ return chunks;
+}
+function money(s){
+ let v=String(s).trim().replace(/\s/g,'');
+ if(/[.,]\d{1,2}$/.test(v))v=v.replace(/[.,](?=.*[.,])/g,'').replace(',','.');
+ else v=v.replace(/[.,]/g,'');
+ return /^\d+(\.\d{1,2})?$/.test(v)?toCents(v):0;
+}
+function receipt(src){
+ const lines=src.split('\n').map(x=>x.trim()).filter(Boolean);
+ const r={detail:lines.find(x=>/[a-záéíóú]{3}/i.test(x)&&!/ruc|factura|boleta|fecha|total|igv|voucher/i.test(x))||'',total:0,tax:0,base:0};
+ const dt=src.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d\d)\b/);
+ r.date=dt?[dt[3],dt[2].padStart(2,'0'),dt[1].padStart(2,'0')].join('-'):src.match(/\b20\d\d-\d\d-\d\d\b/)?.[0];
+ r.doc=src.toUpperCase().match(/\b[BF][A-Z0-9]{3}\s*-\s*\d{1,12}\b/)?.[0]||'';
+ const totals=[];
+ for(const l of lines){
+  const s=norm(l), value=money(s.match(/(\d[\d.,]*)\s*(?:soles|pen)?\s*$/i)?.[1]||'');
+  if(!value||/vuelto|cambio|efectivo recibido|ahorro|descuento/.test(s))continue;
+  if(/sub\s*total|gravada|valor de venta/.test(s))r.base=value;
+  else if(/i\.?g\.?v/.test(s))r.tax=value;
+  else if(/\btotal\b|importe a pagar|monto a pagar/.test(s))totals.push(value);
+ }
+ r.total=totals.at(-1)||0;
+ r.warn=new Set(totals).size>1?'Hay totales diferentes. Confirma el importe.':r.base&&r.tax&&Math.abs(r.base+r.tax-r.total)>1?'Subtotal e IGV no coinciden con el total. Verifica descuentos y envío.':'';
+ if(/USD|US\$|D[OÓ]LAR/i.test(src)){r.total=0;r.warn='Moneda distinta de soles. Revisa el importe en S/.'}
+ return r;
+}
+function sayAmount(s){
+ const phrase=norm(s).replace(/\bun\b/g,'uno');
+ const part=phrase.match(/(?:^|\s)(\d+(?:[.,]\d+)*|[a-z ]+?)\s+sol(?:es)?\b(?:\s+(?:con\s+)?(\d{1,2}|[a-z ]+?)(?:\s+centimos|\s+centavos|$))?/);
+ const digits=phrase.match(/(?:s\/\.?\s*|\b)(\d+(?:[.,]\d+)*)\b/);
+ if(part){
+  const n=money(part[1])||Math.round((vrParseNumber(part[1])||0)*100);
+  const suffix=phrase.match(/\bsol(?:es)?\s+con\s+(.+?)(?=\s+(?:en|por|de|para|centimos|centavos|con)\b|$)/);
+  const cent=vrParseNumber(suffix?.[1]||part[2]||'')||0;
+  if(n)return n+(cent<100?cent:0);
+ }
+ if(digits)return money(digits[1]);
+ return Math.round((vrParseNumber(phrase)||0)*100);
+}
+function speech(fn){
+ if(recog){recog.stop();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return status('Usa el micrófono del teclado o escribe tu frase.',true);
+ const r=recog=new SR();r.lang='es-PE';r.interimResults=true;r.maxAlternatives=1;
+ r.onresult=e=>{if(r!==recog)return;const result=e.results[0];status(result[0].transcript);if(result.isFinal)fn(result[0].transcript)};
+ r.onerror=()=>status('No se pudo escuchar. Revisa los permisos o usa el teclado.',true);
+ r.onend=()=>{if(r===recog)recog=null};
+ try{r.start();status('Escuchando…')}catch{recog=null;status('Micrófono no disponible.',true)}
+}
+function stop(){session++;recog?.abort();recog=null;engine?.terminate();engine=null;pending=false}
+dlg.onclose=()=>{window.speechSynthesis?.cancel();stop();dlg.replaceChildren()};
+function show(title,html){
+ stop();dlg.innerHTML=`<div class="sp-line"><strong>${title}</strong><button id="sp-close" aria-label="Cerrar">✕</button></div>${html}`;
+ by('sp-close').onclick=()=>dlg.close();dlg.showModal();dlg.scrollTop=0;
+}
+function opts(id,list){const sel=by(id);sel.add(new Option('Seleccionar…',''));for(const [k,v] of list)sel.add(new Option(v,k))}
+function open(voice=false){
+ show(voice?'Asistente · gasto rápido':'Leer comprobante',`
+ <section id="sp-photos" ${voice?'hidden':''}>
+ <div class="sp-line"><button id="sp-short" aria-pressed="true">Boleta · 1 foto</button><button id="sp-long" aria-pressed="false">Factura · 2 fotos</button></div>
+ <small>Apoya el papel sobre un fondo liso. Incluye las cuatro esquinas de la boleta. En facturas toma primero el encabezado y luego los totales.</small>
+ ${[0,1].map(i=>`<div id="shot${i}" ${i?'hidden':''}><b id="shotlabel${i}">${i?'2 · Subtotal, IGV y total':'1 · Boleta completa'}</b>
+ <div class="sp-line"><button id="take${i}">Cámara</button><button id="pick${i}">Galería</button></div>
+ <input hidden type="file" accept="image/*" capture="environment" id="cam${i}"><input hidden type="file" accept="image/*" id="file${i}"><img hidden id="pic${i}" alt="Revisar foto"></div>`).join('')}
+ <button id="sp-read" class="sp-primary">Leer en este dispositivo</button>
+ <small>La primera lectura descarga el motor en español. Las fotos se procesan aquí.</small></section>
+ <section ${voice?'':'hidden'}><p>Di «Gasté 18 soles con 50 en taxi con Yape». Puedes corregir un dato en otra frase o decir «guardar» cuando esté listo. Di «ayuda» para ver consultas.</p>
+ <small>El navegador puede enviar el audio a su servicio de dictado. También puedes escribir.</small>
+ <div id="sp-log" aria-live="polite"></div></section>
+ <div role="status" id="sp-msg"></div>
+ <details id="sp-source" ${voice?'open':''}><summary>${voice?'Conversación':'Revisar texto leído'}</summary>
+ <textarea class="fc" id="sp-text" aria-label="Texto del gasto" placeholder="Escribe o dicta"></textarea>
+ <div class="sp-line"><button id="sp-parse">${voice?'Enviar':'Releer texto'}</button><button id="sp-talk">🎙 Hablar</button></div></details>
+ <label>Comercio o detalle<input class="fc" id="sp-detail" maxlength="200"></label>
+ <div class="sp-cols"><label>Fecha<input type="date" class="fc" id="sp-date"></label><label>Total S/<input inputmode="decimal" class="fc" id="sp-total"></label></div>
+ <section ${voice?'hidden':''}><div class="sp-cols"><label>Subtotal S/<input class="fc" inputmode="decimal" id="sp-base"></label><label>IGV S/<input class="fc" inputmode="decimal" id="sp-tax"></label></div>
+ <label>N.º de comprobante<input class="fc" id="sp-doc"></label></section>
+ <label>Categoría<select class="fc" id="sp-cat"></select></label>
+ <label>Forma de pago<select class="fc" id="sp-pay"></select></label>
+ <small id="sp-info">Se registra solo el total. Puedes añadir la subcategoría en el formulario.</small>
+ <button id="sp-apply" class="sp-primary">Pasar al formulario</button>
+ <button id="sp-save" class="sp-btn" ${voice?'':'hidden'}>Confirmar y guardar</button>
+ <details><summary>Otras herramientas</summary><button id="sp-old">${voice?'Dictado guiado por pasos':'Escáner anterior · requiere clave'}</button>${voice?'<button id="sp-cloud">Chat externo · puede tener costo</button>':''}</details>`);
+ const id=session, files=[];let count=1;
+ const val=k=>by('sp-'+k).value.trim(),set=(k,v)=>by('sp-'+k).value=v;
+ opts('sp-cat',lstGetCats().map(c=>[c.id,c.label]));opts('sp-pay',getPagoOpts().map(x=>[x,x]));
+ if(voice)set('date',todayISO());
+ function review(){
+  const med=val('cat')==='medicamentos';
+  by('sp-save').hidden=!voice||med;
+  by('sp-info').textContent=med?'En el formulario añade cada caja y verifica que el importe final coincida con el comprobante.':'Se registra el total una sola vez. Puedes añadir la subcategoría en el formulario.';
+ }
+ by('sp-cat').onchange=review;
+ by('sp-old').onclick=()=>{dlg.close();voice?openVoiceReg():openRegScan()};
+ if(voice)by('sp-cloud').onclick=()=>{dlg.close();openAIChat()};
+ for(const n of [1,2])by(n===1?'sp-short':'sp-long').onclick=()=>{
+   count=n;by('shot1').hidden=n===1;by('shotlabel0').textContent=n===1?'1 · Boleta completa':'1 · Encabezado y detalle';
+   by('sp-short').setAttribute('aria-pressed',n===1);by('sp-long').setAttribute('aria-pressed',n===2);
+ };
+ for(const i of [0,1])for(const [btn,input] of [['take','cam'],['pick','file']]){
+  const node=by(input+i);by(btn+i).onclick=()=>node.click();
+  node.onchange=async()=>{if(!node.files[0])return;
+   const f=node.files[0];node.value='';
+   try{const c=await canvas(f);if(session!==id)return;files[i]=f;by('pic'+i).src=c.toDataURL('image/jpeg',.55);by('pic'+i).hidden=false;status('Foto lista. Puedes repetirla si está borrosa.')}
+   catch{status('Foto no válida. Prueba con JPEG.',true)}};
+ }
+ function parsed(s){
+  const r=receipt(s);for(const k of ['date','doc','detail'])set(k,r[k]||'');
+  for(const k of ['total','base','tax'])set(k,r[k]?(r[k]/100).toFixed(2):'');
+  const msg=r.warn||(!r.total?'No encontré un total claro. Ingrésalo en soles.':!r.date?'Revisa la fecha.':'Revisa el importe antes de continuar.');
+  status(msg,!!r.warn||!r.total);infer(s);
+ }
+ by('sp-read').onclick=async()=>{
+  if(!files[0]||(count===2&&!files[1]))return status('Completa las '+count+' fotos.',true);
+  const btn=by('sp-read');btn.disabled=true;status('Preparando lectura en español…');
+  let timer;
+  try{
+   const parts=await Promise.race([ocr(files.slice(0,count),id),new Promise((_,fail)=>timer=setTimeout(fail,90000))]);
+   if(session!==id)return;
+   const s=parts.join('\n');set('text',s);parsed(s);
+  }catch{if(id===session){by('sp-source').open=true;status('Lectura no disponible. Escribe o dicta los datos.',true)}}
+  finally{clearTimeout(timer);if(id===session){engine?.terminate();engine=null;btn.disabled=false}}
+ };
+ function infer(s){
+  const q=' '+norm(s).replace(/[^a-z0-9]+/g,' ')+' ';
+  let key=lstGetCats().find(c=>q.includes(' '+norm(c.label)+' '))?.id;
+  if(!key)for(const [re,cat] of [[/taxi|pasaje|bus |colectivo|uber|movilidad/,'transporte'],[/menu |comida|almuerzo|desayuno|cena |restaurante|mercado/,'comida'],[/farmacia|botica|medicamento|inkafarma|mifarma/,'medicamentos'],[/casa |luz |agua |internet/,'casa']])if(re.test(q)){key=cat;break}
+  if(key&&lstGetCats().some(c=>c.id===key))set('cat',key);
+  const pay=getPagoOpts().find(x=>q.includes(' '+norm(x)+' '));if(pay)set('pay',pay);review();
+ }
+ function converse(s){
+  if(!s)return;
+  const ask=norm(s).replace(/[¿?!.]/g,'');
+  let answer='';
+  if(/^(cuanto (gaste|he gastado)|gastos de|resumen de)/.test(ask)){
+    const month=ask.includes('mes'),day=todayISO();
+    const amount=D.gastos.filter(g=>month?g.fecha.slice(0,7)===day.slice(0,7):g.fecha===day).reduce((x,g)=>x+Number(g.monto),0);
+    answer=(month?'Este mes':'Hoy')+' gastaste '+fmtM(amount)+'.';
+  }else if(/^(que (medicamentos|medicinas|me falta)|que se (acaba|agota)|por reponer)/.test(ask)){
+    const alerts=checkSmartNotifications().filter(a=>/agotado|reponer/.test(a.title));
+    answer=alerts.length?alerts.length+' para revisar. '+alerts.slice(0,5).map(a=>a.title+' · '+a.body).join('. '):'Sin alertas de reposición.';
+  }else if(/^(precio |stock |cuanto me queda |donde compre |donde compre mas barato )/.test(ask)){
+    const tokens=ask.split(/\s+/).filter(w=>w.length>2&&!['donde','compre','precio','stock','cuanto','queda','mas','barato','del','para'].includes(w));
+    const matches=D.meds.filter(m=>tokens.length&&tokens.every(w=>norm(m.nombre+' '+m.paciente).includes(w)));
+    answer=matches.length===1?matches[0].nombre+' · '+matches[0].paciente+' · '+spCoverage(matches[0])+' · '+spCompare(spHistory(matches[0])):matches.length?'Hay varias coincidencias. Di el nombre, concentración o persona.':'Busca por el nombre registrado del medicamento.';
+  }else if(/^(ayuda|que puedes hacer)/.test(ask)){
+    answer='Prueba «Gasté 15 soles en menú por Yape», «Cuánto gasté hoy», «Qué se acaba» o «Precio» y el nombre del medicamento.';
+  }
+  if(answer){
+    by('sp-log').textContent='Tú · '+s;status(answer);set('text','');
+    if(window.speechSynthesis&&window.SpeechSynthesisUtterance){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.lang='es-PE';speechSynthesis.speak(u)}
+    return;
+  }
+
+  if(/^(confirmar|guardalo|guardar|guarda|confirmo|si guarda)[.!]?$/i.test(norm(s))){transfer(true);return}
+  const q=norm(s);if(/^(cancelar|cancela)$/.test(q)){dlg.close();return}
+  if(/^(nuevo|reiniciar)$/.test(q)){for(const k of ['detail','cat','pay','total','text'])set(k,'');set('date',todayISO());status('Nuevo gasto.');return}
+  const amount=sayAmount(s);
+  if(amount>0)set('total',(amount/100).toFixed(2));
+  if(/\bayer\b/.test(q)){const d=new Date(todayISO()+'T12:00:00');d.setDate(d.getDate()-1);set('date',d.toISOString().slice(0,10))}
+  else if(/\bhoy\b/.test(q))set('date',todayISO());
+  infer(s);
+  if(!val('detail')||/detalle|concepto/.test(q))set('detail',s.replace(/^.*?(?:detalle|concepto)\s+/i,''));
+  const missing=!money(val('total'))?'¿Cuánto gastaste?':!val('cat')?'¿En qué categoría?':!val('pay')?'¿Cómo pagaste?':val('cat')==='medicamentos'?'Faltan los productos. Pasa al formulario.':'Di «guardar» o corrige un campo.';
+  const res='S/ '+(val('total')||'—')+' · '+by('sp-cat').selectedOptions[0].text+' · '+(val('pay')||'—')+'. '+missing;
+  by('sp-log').textContent='Tú · '+s;status(res);set('text','');
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(res);u.lang='es-PE';speechSynthesis.speak(u)}
+ }
+ by('sp-talk').onclick=()=>{window.speechSynthesis?.cancel();speech(s=>{if(voice)converse(s);else{set('text',s);parsed(s)}})};
+ by('sp-parse').onclick=()=>voice?converse(val('text')):parsed(val('text'));
+ async function transfer(save){
+  if(pending)return;
+  if(!/^\d{1,6}([.,]\d{1,2})?$/.test(val('total'))||!money(val('total'))||!val('date')||!val('cat')||!val('pay')||!val('detail'))return status('Revisa detalle, monto, fecha, categoría y pago.',true);
+  const med=val('cat')==='medicamentos';
+  if(save&&(!voice||med))return status('Revisa los productos en el formulario.',true);
+  const dt=val('date'),amount=money(val('total')),detail=val('detail'),cat=val('cat'),pay=val('pay');
+  const notes=[val('doc'),val('base')?'Subtotal S/ '+val('base'):'',val('tax')?'IGV S/ '+val('tax'):'',med?detail+' · Total a comprobar S/ '+val('total'):''].filter(Boolean).join(' · ');
+  pending=true;
+  if(curScr!=='reg')nav('reg');
+  setRegMode('gasto');
+  let fid='gf1';
+  if(!by(fid)||['m','d','n','c','tags','ph'].some(k=>by(fid+'_'+k)?.value)||by(fid+'_mi').childElementCount||by(fid+'_desc_chk').checked||by(fid+'_movil_chk').checked||by(fid+'_pp').dataset.b64||by(fid+'_sv')?.querySelector('[data-gm-on-click="updateGasto"]')){
+    addGastoForm();fid='gf'+gFormCnt;
+  }
+  for(const [k,value] of Object.entries({f:dt,m:(amount/100).toFixed(2),d:detail,n:notes,c:cat}))by(fid+'_'+k).value=value;
+  by(fid+"_c").dispatchEvent(new Event("change",{bubbles:true}));onCat(fid);
+  by(fid+'_pago').querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.textContent===pay));
+  if(med){by(fid+'_mz').dataset.target=amount;SPM.preview(fid)}
+  dlg.close();by(fid).scrollIntoView({block:'start'});
+  if(save)await saveGasto(fid);
+ }
+ by('sp-apply').onclick=()=>transfer(false);by('sp-save').onclick=()=>transfer(true);
+}
+return {open,receipt,sayAmount,canvas,load,show,status,dlg};
+})();
+const SPM=(()=>{
+ const by=id=>document.getElementById(id),field=(id,key)=>by(id+'_'+key)?.value.trim()||'';
+ const pen=n=>'S/ '+(n/100).toFixed(2);
+ const extra=(fid,k)=>by(fid+'_'+k+'_chk')?.checked?toCents(field(fid,k+'_m')):0;
+ function preview(fid){
+  const zone=by(fid+'_mz'),out=by(fid+'_net');if(!zone||!out)return;
+  const rows=Array.from(by(fid+'_mi').children);
+  const items=rows.map(r=>({precio:toCents(field(r.id,'p')),qty:+field(r.id,'q'),medId:field(r.id,'sel'),codigo:field(r.id,'code')}));
+  const g={medItems:items,descuento:extra(fid,'desc'),movilidad:extra(fid,'movil')};
+  const total=items.reduce((a,x)=>a+x.precio,0),net=total-g.descuento+g.movilidad;
+  const threshold=toCents(field(fid,'threshold'));
+  const promo=threshold>0?(total>threshold?'Supera el mínimo. Ingresa el descuento aplicado por la tienda.':'Faltan '+pen(threshold-total+1)+' para superar el mínimo.'):'';
+  out.textContent='Productos '+pen(total)+' − descuento '+pen(g.descuento)+' + envío '+pen(g.movilidad)+' = '+pen(net)+'. '+promo;
+  if(zone.dataset.target)out.textContent+=' Comprobante '+pen(+zone.dataset.target)+(net!==+zone.dataset.target?' · Diferencia '+pen(net-zone.dataset.target):' · Coincide');
+  out.classList.toggle('sp-error',g.descuento>total||!!zone.dataset.target&&net!==+zone.dataset.target);
+  items.forEach((it,i)=>{
+   const el=by(rows[i].id+'_trend');if(!el)return;
+   const med=D.meds.find(m=>m.id===it.medId);
+   const unit=it.qty>0&&it.precio>0?spCost(g,it)/it.qty:null;
+   el.textContent=(unit===null?'':'Costo estimado S/ '+(unit/100).toFixed(3)+'/u. ')+(med?spCompare(spHistory(med,it.codigo),unit)+' · '+spCoverage(med):'Selecciona el medicamento para comparar.');
+  });
+ }
+ function valid(s){
+  if(!/^(?:\d{8}|\d{12,14})$/.test(s))return false;
+  return [...s].reverse().reduce((a,d,i)=>a+(i%2?3:1)*Number(d),0)%10===0;
+ }
+ function lookup(row){
+  SP.show('Cajas y precios',`<p>Usa el código de la caja para ver tus compras. En la primera compra vincula el producto y verifica la presentación.</p>
+  <label>Código EAN / UPC<input id="sp-ean" class="fc" inputmode="numeric" maxlength="14"></label>
+  <input id="sp-bcam" type="file" hidden accept="image/*" capture="environment">
+  <input id="sp-bfile" type="file" hidden accept="image/*">
+  <div class="sp-line"><button id="sp-btake">Fotografiar código</button><button id="sp-bpick">Galería</button></div>
+  <div role="status" id="sp-msg"></div>
+  <label>Buscar por nombre<input type="search" class="fc" id="sp-find"></label>
+  <label>Medicamento y persona<select id="sp-med" class="fc"></select></label>
+  <div id="sp-history" class="sp-price"></div>
+  <div class="sp-cols"><label>Cajas<input type="number" class="fc" min="1" value="1" id="sp-boxes"></label>
+  <label>Unidades por caja<input type="number" class="fc" min="1" id="sp-units"></label></div>
+  <label>Precio por caja antes del descuento del pedido (S/)<input class="fc" inputmode="decimal" id="sp-boxprice"></label>
+  <small>Comprueba concentración, cantidad física y persona antes de agregar. El código no contiene un precio de venta.</small>
+  <button class="sp-primary" id="sp-use">Usar en compra</button>`);
+  const code=by('sp-ean'),med=by('sp-med'),hist=by('sp-history'),units=by('sp-units');
+  const choices=()=>{
+   med.replaceChildren(new Option('Seleccionar…',''));
+   for(const m of D.meds.filter(m=>normMed(m.nombre).includes(normMed(by('sp-find').value))))med.add(new Option(m.nombre+' · '+m.paciente,m.id));
+  };
+  choices();
+  function render(){
+   const m=D.meds.find(x=>x.id===med.value);
+   const h=code.value&&valid(code.value)?spHistory(null,code.value):m?spHistory(m):[];
+   hist.textContent=(m?spCoverage(m)+' · '+(m.dosis||'')+' · ':'')+spCompare(h);
+   if(h.length){
+    const detail=document.createElement('details');detail.innerHTML='<summary>Historial por farmacia y plataforma</summary>';
+    for(const entry of h){
+     const p=document.createElement('p');p.textContent=fmtD(entry.g.fecha)+' · '+entry.place+' · '+entry.it.qty+' u. · base S/ '+(entry.base/100).toFixed(3)+'/u · efectivo S/ '+(entry.unit/100).toFixed(3)+'/u'+(entry.it.unidadesCaja?' · '+pen(entry.unit*entry.it.unidadesCaja)+'/caja':'');detail.append(p);
+    }
+    hist.append(detail);
+   }
+  }
+  code.oninput=()=>{
+   units.value='';by('sp-find').value='';choices();
+   const h=valid(code.value)?spHistory(null,code.value):[];
+   if(h.length){med.value=h[0].it.medId||'';units.value=h[0].it.unidadesCaja||''}
+   SP.status(!code.value?'':!valid(code.value)?'Comprueba el código y su último dígito.':h.length?'Encontrado en tu historial.':'Código nuevo. Selecciona el medicamento.');
+   render();
+  };
+  if(row){med.value=field(row,'sel');render()}
+  med.onchange=render;by('sp-find').oninput=()=>{choices();if(med.options.length===2)med.selectedIndex=1;render()};
+  for(const [a,k] of [['btake','bcam'],['bpick','bfile']]){
+   const input=by('sp-'+k);
+   by('sp-'+a).onclick=()=>input.click();
+   input.onchange=async()=>{
+    const file=input.files[0];if(!file)return;input.value='';SP.status('Buscando las barras…');
+    try{
+     const c=await SP.canvas(file);let value;
+     if('BarcodeDetector' in window){
+      try{value=(await new BarcodeDetector({formats:['ean_8','ean_13','upc_a','itf']}).detect(c)).find(x=>valid(x.rawValue))?.rawValue}catch{}
+     }
+     if(!value){
+      if(!window.ZXing)await SP.load('@zxing/library@0.21.3/umd/index.min.js','BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB');
+      const src=new ZXing.HTMLCanvasElementLuminanceSource(c);value=new ZXing.MultiFormatReader().decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src))).getText();
+     }
+     if(!valid(value))throw Error();
+     if(code.isConnected){code.value=value;code.oninput()}
+    }catch{if(code.isConnected)SP.status('No se leyó el código. Acerca la cámara, evita reflejos o escribe los dígitos.',true)}
+   };
+  }
+  by('sp-use').onclick=()=>{
+   const m=D.meds.find(x=>x.id===med.value),n=+by('sp-boxes').value,u=+units.value,price=by('sp-boxprice').value;
+   if(!m||![n,u].every(x=>Number.isInteger(x)&&x>0&&x<100000)||code.value&&!valid(code.value)||price&&!/^\d+([.,]\d{1,2})?$/.test(price))return SP.status('Verifica medicamento, código, unidades y precio.',true);
+   const last=code.value?spHistory(null,code.value)[0]:null;
+   if(last&&(normMed(last.it.nombre)!==normMed(m.nombre)||+last.it.unidadesCaja!==u)&&!confirm('La presentación difiere de la anterior. ¿Confirmas los nuevos datos?'))return;
+   let fid=row?by(row).parentElement.id.split('_')[0]:'gf1';
+   if(curScr!=='reg')nav('reg');
+   setRegMode('gasto');
+   if(!row){
+    if(!by(fid)||field(fid,'c')&&field(fid,'c')!=='medicamentos'||!field(fid,'c')&&['d','n','m'].some(k=>field(fid,k))){addGastoForm();fid='gf'+gFormCnt}
+    if(!field(fid,'c')){by(fid+'_c').value='medicamentos';by(fid+'_c').dispatchEvent(new Event('change',{bubbles:true}));onCat(fid)}
+    if(by(fid+'_mz').style.display==='none')return SP.status('Selecciona la compra de medicamentos en el formulario.',true);
+    const list=by(fid+'_mi');
+    const free=Array.from(list.children).find(x=>!field(x.id,'n')&&!field(x.id,'p'));
+    if(!free)addMedItem(fid);row=(free||list.lastElementChild).id;
+   }
+   by(row+'_sel').value=m.id;by(row+'_sel').dispatchEvent(new Event('change',{bubbles:true}));onMedSel(row);
+   by(row+'_q').value=n*u;by(row+'_p').value=price?(toCents(price)*n/100).toFixed(2):'';
+   by(row+'_code').value=code.value;by(row+'_pack').value=u;
+   by(row+'_boxinfo').textContent=(code.value||'Caja')+' · '+n+' × '+u+' unidades';
+   calcMedTotal(fid);SP.dlg.close();by(row).scrollIntoView({block:'center'});
+  };
+ }
+ function check(fid){
+  const zone=by(fid+'_mz'),sum=Array.from(by(fid+'_mi').children).reduce((a,x)=>a+toCents(field(x.id,'p')),0);
+  const discount=extra(fid,'desc'),fee=extra(fid,'movil');
+  if(discount>sum||discount<0||fee<0){toast('Verifica descuento y envío');return false}
+  if(zone.dataset.target&&+zone.dataset.target!==sum-discount+fee)return confirm('El total difiere del comprobante. ¿Guardar el importe calculado de los productos?');
+  return true;
+ }
+ document.addEventListener('input',e=>{
+   const form=e.target.closest('#gasto-forms > .card');if(!form)return;
+   const row=e.target.closest('[data-mr]');
+   if(row&&/_(sel|n|q)$/.test(e.target.id)){by(row.id+'_code').value='';by(row.id+'_pack').value='';by(row.id+'_boxinfo').textContent=''}
+   preview(form.id);
+ });
+ return {lookup,preview,check,valid};
+})();
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-sp]');if(!b)return;
+ if(b.dataset.sp==='code')SPM.lookup(b.dataset.row);
+ else SP.open(b.dataset.sp==='bot');
+});
+
+</script>
 </html>
