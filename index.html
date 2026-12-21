@@ -5797,6 +5797,8 @@ window.addEventListener('load',function(){
     </div>
     <div style="font-size:var(--fs-sm);color:var(--text3);font-family:var(--font3)">PLANIFICADOR INTELIGENTE DE COMPRAS</div>
   </div>
+  <div class="sp-panel"><label>Plan de reposición<select class="fc" id="sp-days"><option value="30">30 días</option><option value="60">60 días</option><option value="90">90 días</option></select></label>
+  <small>Estimación de compra según la pauta registrada y el stock disponible. Verifica la receta y las presentaciones. Los descuentos históricos pueden variar.</small></div>
   <!-- Alerta de urgencia rápida -->
   <div id="mf-quick-alerts"></div>
   <!-- KPI strip -->
@@ -5895,6 +5897,7 @@ window.addEventListener('load',function(){
         <div class="fg"><label class="fl">Dosis</label><input class="fc" id="med-dosis" placeholder="1/2 pastilla" data-gm-on-input="onMedDosisChange"></div>
         <div class="fg"><label class="fl">Frecuencia</label><select class="fc" id="med-freq"><option value="diaria">Diaria</option><option value="mañana">Mañana</option><option value="noche">Noche</option><option value="mañana y noche">Mañana y Noche</option><option value="interdiaria">Interdiaria</option><option value="semanal">Semanal</option><option value="sn">S/N</option></select></div>
       </div>
+      <label class="fl">Concentración de la presentación (opcional)<input class="fc" id="sp-strength" maxlength="55" placeholder="Tal como figura en la caja"></label>
       <div class="fr">
         <div class="fg"><label class="fl">Horario de toma</label><select class="fc" id="med-horario" data-gm-on-change="onMedHorarioChange"><option value="">Sin especificar</option><option value="mañana">Mañana</option><option value="noche">Noche</option><option value="mañana y noche">Mañana y Noche</option><option value="mediodía">Mediodía</option></select></div>
         <div class="fg"><label class="fl">Tomas/día</label><input class="fc" id="med-dxd" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" min="0.25" max="10" step="0.25" placeholder="1" data-gm-on-input="onMedDxdChange"></div>
@@ -11816,9 +11819,9 @@ function renderDashBurnRate(mk, total, budget){
 function renderDashQuickStock(){
   const threshold = D.config.stockAlertDays || 7;
   const critical = D.meds.filter(m => {
-    const d = daysLeftMed(m);
+    const d = spDays(m);
     return (m.stock||0) <= (m.stockMin||0) || (d >= 0 && d <= threshold);
-  }).sort((a,b) => (daysLeftMed(a)||0) - (daysLeftMed(b)||0)).slice(0, 6);
+  }).sort((a,b) => (daysLeftMed(a)||0) - (daysLeftMed(b)||0));
   const badge = document.getElementById('dash-qstock-badge');
   if(badge){
     badge.textContent = critical.length > 0 ? `${critical.length} urgente${critical.length>1?'s':''}` : '✓ Todo OK';
@@ -11829,11 +11832,11 @@ function renderDashQuickStock(){
     document.getElementById('dash-qstock-content').innerHTML = `<div class="card" style="padding:14px;text-align:center;color:var(--text3);font-size:var(--fs-sm)">✅ Stock saludable — ningún medicamento en estado crítico</div>`;
     return;
   }
-  const rows = critical.map(m => {
+  const rows = critical.slice(0,6).map(m => {
     const dias = daysLeftMed(m);
     const isLow = (m.stock||0) <= (m.stockMin||0);
     const urgColor = isLow ? '#f87171' : dias <= 3 ? '#fb923c' : '#f59e0b';
-    const urgLabel = isLow ? '⛔ Agotado/mín.' : dias <= 3 ? `⚠️ ${dias}d` : `🕐 ${dias}d`;
+    const urgLabel = isLow ? (m.stock>0?'Mínimo':'Agotado') : dias <= 3 ? `⚠️ ${dias}d` : `🕐 ${dias}d`;
     return `<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">
       <div style="flex:1;min-width:0">
         <div style="font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.nombre}</div>
@@ -14053,12 +14056,12 @@ function spCost(g,item){
 }
 function spCoverage(m){
  if(!(m.stock>0))return 'Agotado';
- if(m.frecuencia!=='diaria'||!(m.dosisXdia>0||m.horario||m.dosis))return 'Sin pauta diaria definida';
- const per=calcDailyConsume(m);
+ if(!['diaria','interdiaria'].includes(m.frecuencia)||!(m.dosisXdia>0||m.horario||m.dosis))return 'Sin pauta diaria definida';
+ const per=calcDailyConsume(m)*(m.frecuencia==='interdiaria'?.5:1);
  if(!(per>0))return 'Revisa la pauta';
  const n=Math.floor(m.stock/per), d=new Date(todayISO()+'T12:00:00');
  d.setDate(d.getDate()+n);
- return (n?n+' días completos':'Menos de un día')+' · revisar '+d.toLocaleDateString('es-PE')+' · '+per+' unidades de stock/día';
+ return (n?n+' días completos':'Menos de un día')+' · revisar '+d.toLocaleDateString('es-PE')+' · '+per+' unidades de stock/día (promedio)';
 }
 function spChannel(g){
  const store=getFarmacias().find(x=>x.id===g.farmacia)?.label||g.farmacia||'Sin farmacia';
@@ -14087,6 +14090,14 @@ function spCompare(history,current){
  return 'Mejor precio efectivo por unidad: '+money(best.unit)+' · '+best.place+' · '+fmtD(best.g.fecha)+'. Última compra: '+money(last.unit)+' · '+last.place+trend;
 }
 
+function spDays(m){
+  if(!(m.stock>0))return 0;
+  if(!['diaria','interdiaria'].includes(m.frecuencia)||!(m.dosisXdia>0||m.horario||m.dosis))return Infinity;
+  return daysLeftMed(m);
+}
+function spSoon(){
+  return D.meds.filter(m=>spDays(m)<=(D.config.stockAlertDays||7)).sort((a,b)=>spDays(a)-spDays(b));
+}
 function getBestMedPrice(nombre,medId){
   // Prioridad: medId (estable ante renombres). Fallback: nombre (registros sin medId).
   let best=null;
@@ -14182,7 +14193,7 @@ function renderMedListaBody(){
 
 function renderMedStock(){
   const el=document.getElementById('med-stock');
-  const expiring=D.meds.filter(m=>{const d=daysLeftMed(m);return d>=0&&d<=14;}).sort((a,b)=>daysLeftMed(a)-daysLeftMed(b));
+  const expiring=spSoon();
   const stockOpenStates=LS.g('gm_stock_open',{vencer:false,listado:false});
   const vencerOpen=stockOpenStates.vencer===true;
   const listadoOpen=stockOpenStates.listado===true;
@@ -14191,13 +14202,13 @@ function renderMedStock(){
   if(expiring.length>0){
     expHtml=`<div style="margin-bottom:10px">
       <div data-gm-on-click="toggleStockSection" data-gm-args='["stock-vencer","ico-vencer-arr","vencer"]' style="cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:var(--r)">
-        <div style="display:flex;align-items:center;gap:7px;font-family:var(--font2);font-weight:600;font-size:var(--fs-sm);color:var(--warn)">⚠️ Por vencer pronto (≤14 días) <span class="badge b-a" style="animation:countUp .4s ease">${expiring.length}</span></div>
+        <div style="display:flex;align-items:center;gap:7px;font-family:var(--font2);font-weight:600;font-size:var(--fs-sm);color:var(--warn)">⚠️ Por agotarse (≤${D.config.stockAlertDays||7} días) <span class="badge b-a" style="animation:countUp .4s ease">${expiring.length}</span></div>
         <span id="ico-vencer-arr" style="font-size:var(--fs-xs);transition:transform .3s;display:inline-block;transform:${vencerOpen?'rotate(0deg)':'rotate(-90deg)'}">▾</span>
       </div>
-      <div id="stock-vencer" style="overflow:hidden;transition:max-height .35s ease,opacity .3s ease;max-height:${vencerOpen?'800px':'0px'};opacity:${vencerOpen?1:0}">
+      <div id="stock-vencer" style="overflow:hidden;transition:max-height .35s ease,opacity .3s ease;max-height:${vencerOpen?'none':'0px'};opacity:${vencerOpen?1:0}">
         <div style="padding:10px 13px;background:var(--bg2);border:1px solid rgba(245,158,11,.2);border-top:none;border-radius:0 0 var(--r) var(--r)">
-          ${expiring.map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span class="tx-sm">${m.nombre}</span><span class="badge ${daysLeftMed(m)<=7?'b-r':'b-a'}">${daysLeftMed(m)}d</span></div>`).join('')}
-          <button class="btn btn-wa btn-lg mt10" data-gm-on-click="waStockVencer">📲 Enviar por vencer a WA</button>
+          ${expiring.map(m=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span class="tx-sm">${escHtml(m.nombre)}</span><span class="badge ${daysLeftMed(m)<=7?'b-r':'b-a'}">${daysLeftMed(m)}d</span></div>`).join('')}
+          <button class="btn btn-wa btn-lg mt10" data-gm-on-click="waStockVencer">📲 Compartir reposición</button>
         </div>
       </div>
     </div>`;
@@ -14213,7 +14224,7 @@ function renderMedStock(){
       <div style="display:flex;align-items:center;gap:7px;font-family:var(--font2);font-weight:600;font-size:var(--fs-sm)">📋 Listado</div>
       <span id="ico-listado-arr" style="font-size:var(--fs-xs);transition:transform .3s;display:inline-block;transform:${listadoOpen?'rotate(0deg)':'rotate(-90deg)'}">▾</span>
     </div>
-    <div id="stock-listado" style="overflow:hidden;transition:max-height .5s ease,opacity .3s ease;max-height:${listadoOpen?'9000px':'0'};opacity:${listadoOpen?1:0}">
+    <div id="stock-listado" style="overflow:hidden;transition:max-height .5s ease,opacity .3s ease;max-height:${listadoOpen?'none':'0'};opacity:${listadoOpen?1:0}">
       <div style="background:var(--bg2);border:1px solid var(--border2);border-top:none;border-radius:0 0 var(--r) var(--r);padding:10px 0 4px">
         <div style="padding:0 10px">
           <div class="p-sel" id="ms-psel">
@@ -14262,7 +14273,7 @@ function toggleStockSection(id,arrowId,key){
   const states=LS.g('gm_stock_open',{});
   const isOpen=el.style.maxHeight!=='0px'&&el.style.maxHeight!=='0';
   if(isOpen){el.style.maxHeight='0px';el.style.opacity='0';if(arr)arr.style.transform='rotate(-90deg)';states[key]=false;}
-  else{el.style.maxHeight=id==='stock-listado'?'9000px':'800px';el.style.opacity='1';if(arr)arr.style.transform='rotate(0deg)';states[key]=true;}
+  else{el.style.maxHeight='none';el.style.opacity='1';if(arr)arr.style.transform='rotate(0deg)';states[key]=true;}
   LS.s('gm_stock_open',states);
   // update header radius for listado
   if(id==='stock-listado'){
@@ -14806,11 +14817,11 @@ function renderInsumos(){
 }
 function daysLeftMed(m){
   // Stock is in DOSE UNITS. Uses same logic as calcDailyConsume for consistency.
-  return Math.round((m.stock||0)/Math.max(0.01,calcDailyConsume(m)));
+  return Math.floor((m.stock||0)/Math.max(0.01,calcDailyConsume(m)*(m.frecuencia==='interdiaria'?.5:1)));
 }
 function daysLeftStr(m){
   const d=daysLeftMed(m);
-  if(d<=0)return'🚨 Sin stock';
+  if(!(m.stock>0))return'🚨 Sin stock';if(d<=0)return'⚠️ Menos de un día';
   if(d<=7)return`⚠️ ${d} días restantes`;
   const dt=new Date();dt.setDate(dt.getDate()+d);
   return`📅 ~${d}d (hasta ${dt.getDate()}/${dt.getMonth()+1})`;
@@ -20236,7 +20247,7 @@ function openMetaModal(id){
   document.getElementById('meta-eid').value=id||'';
   document.getElementById('meta-nombre').value=m?.nombre||'';
   document.getElementById('meta-obj').value=m?.objetivo!=null?fromCents(m.objetivo):'';
-  document.getElementById('meta-actual').value=fromCents(m.actual||0);
+  document.getElementById('meta-actual').value=fromCents(m?.actual||0);
   document.getElementById('meta-fecha').value=m?.fecha||'';
   document.getElementById('meta-icono').value=m?.icono||'🎯';
   /* FIX XSS v3.1: mismo patrón que sugsMap de gastos — data-sug + delegación.
@@ -21363,6 +21374,7 @@ function openMedModal(id){
   document.getElementById('med-paciente').value=m?.paciente||'papa';
   document.getElementById('med-tipo').value=m?.tipo||'pastilla';
   document.getElementById('med-dosis').value=m?.dosis||'';
+  document.getElementById('sp-strength').value=m?.concentracion||'';
   document.getElementById('med-freq').value=m?.frecuencia||'diaria';
   // Nuevos campos: splitFactor, horario, dosisXdia
   const sf=m?.splitFactor||1;
@@ -21498,6 +21510,7 @@ function saveMed(){
     id:id||uid(),
     updated_at: new Date().toISOString(), // FIX v9: necesario para merge cloud correcto
     nombre,
+    concentracion:safeStr(document.getElementById('sp-strength').value.trim(),55),
     paciente:safeStr(document.getElementById('med-paciente').value,100),
     tipo:document.getElementById('med-tipo').value,
     dosis:safeStr(document.getElementById('med-dosis').value,100),
@@ -22435,10 +22448,11 @@ function waStockByTipo(tipo){
   waOpen(msg);
 }
 function waStockVencer(){
-  const exp=D.meds.filter(m=>daysLeftMed(m)>=0&&daysLeftMed(m)<=14).sort((a,b)=>daysLeftMed(a)-daysLeftMed(b));
-  if(!exp.length)return toast('✅ Ningún medicamento por vencer en 14 días');
+  const exp=spSoon();
+  if(!exp.length)return toast('Sin reposiciones próximas según la pauta registrada');
+
   const lines=exp.map(m=>`• ${m.nombre}\n  Días restantes: ${daysLeftMed(m)}d · Stock: ${stockDisplayFull(m)}\n  ${m.dosis||''} · ${m.farmacia||'—'}`);
-  const msg=`⏰ *MEDICAMENTOS POR VENCER (≤14 días)*\n${new Date().toLocaleDateString('es-PE')}\n\n${lines.join('\n\n')}\n\n_GastoMed Pro_`;
+  const msg=`⏰ *MEDICAMENTOS POR AGOTARSE (≤${D.config.stockAlertDays||7} días)*\n${new Date().toLocaleDateString('es-PE')}\n\n${lines.join('\n\n')}\n\n_GastoMed Pro_`;
   waOpen(msg);
 }
 function waStockCompleto(){
@@ -22501,10 +22515,10 @@ function waStockSemanal(){
   // income this week
   const wi=D.ingresos.filter(i=>i.fecha>=wsISO&&i.fecha<=weISO).reduce((s,i)=>s+(+i.monto||0),0);
   // expiring soon
-  const exp=D.meds.filter(m=>daysLeftMed(m)<=14&&daysLeftMed(m)>=0).sort((a,b)=>daysLeftMed(a)-daysLeftMed(b));
+  const exp=spSoon();
   const expLines=exp.slice(0,8).map(m=>`  ⚠️ ${m.nombre}: ${daysLeftMed(m)}d restantes (${stockDisplayFull(m)})`);
   const low=D.meds.filter(m=>(m.stock||0)<=(m.stockMin||0));
-  const msg=`📅 *REPORTE SEMANAL*\n${wsISO} al ${weISO}\n\n💸 Gastos semana: *S/. ${fromCents(wt).toFixed(2)}*\n💰 Ingresos semana: *S/. ${fromCents(wi).toFixed(2)}*\n\nPor tarjeta:\n${cardLines.join('\n')||'  Sin gastos'}\n\n⚠️ Medicamentos por vencer (≤14d):\n${expLines.join('\n')||'  Ninguno'}\n\n🚨 Sin stock (${low.length}):\n${low.slice(0,5).map(m=>`  • ${m.nombre}`).join('\n')||'  Ninguno'}\n\n_GastoMed Pro_`;
+  const msg=`📅 *REPORTE SEMANAL*\n${wsISO} al ${weISO}\n\n💸 Gastos semana: *S/. ${fromCents(wt).toFixed(2)}*\n💰 Ingresos semana: *S/. ${fromCents(wi).toFixed(2)}*\n\nPor tarjeta:\n${cardLines.join('\n')||'  Sin gastos'}\n\n⚠️ Medicamentos por agotarse (≤${D.config.stockAlertDays||7}d):\n${expLines.join('\n')||'  Ninguno'}\n\n🚨 Sin stock (${low.length}):\n${low.slice(0,5).map(m=>`  • ${m.nombre}`).join('\n')||'  Ninguno'}\n\n_GastoMed Pro_`;
   waOpen(msg);
   D.config.lastSundaySent=todayISO();saveAll();
   const ts=document.getElementById('last-sunday-send');if(ts)ts.textContent=`Último envío: ${fmtD(todayISO())}`;
@@ -24945,25 +24959,28 @@ function mfGetAllPagos(){
 function mfGetMedNeeds(){
   const today=mfToday();
   // Get all DAILY meds (frecuencia diaria or interdiaria that need buying)
-  const relevantMeds=D.meds.filter(m=>m.frecuencia==='diaria'||m.frecuencia==='interdiaria');
+  const relevantMeds=D.meds.filter(m=>['diaria','interdiaria'].includes(m.frecuencia)&&(m.dosisXdia>0||m.dosis||m.horario));
 
   return relevantMeds.map(med=>{
-    // Use existing daysLeftMed logic
-    const daysLeft=daysLeftMed(med);
+    const perDay=calcDailyConsume(med)*(med.frecuencia==='interdiaria'?.5:1);
+    const unitsPerDay=perDay;
+    const daysLeft=Math.floor(Math.max(0,med.stock||0)/Math.max(.01,perDay));
     const runOutDate=mfAddDays(today,daysLeft);
 
-    // perDay consumption (same logic as daysLeftMed)
-    const dosis=(med.dosis||'').toLowerCase();
-    let perDay=1;
-    if(dosis.includes('m/n')||dosis.includes('mañana y noche')||(dosis.includes('2 pastilla')&&!med.splitFactor))perDay=2;
-    else if(med.splitFactor>1){const freq={diaria:1,interdiaria:0.5,semanal:1/7,sn:0.2};perDay=freq[med.frecuencia]||1;}
-    else{
-      if(dosis.includes('1/2'))perDay=0.5;
-      else if(dosis.includes('1/4'))perDay=0.25;
-      else{const freq={diaria:1,interdiaria:0.5,semanal:1/7,sn:0.2};perDay=freq[med.frecuencia]||1;}
-    }
-    // Actual units per day consumed (considering splitFactor)
-    const unitsPerDay=med.splitFactor>1?perDay:perDay;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // Get best historical price from purchase history
     const bestPrice=getBestMedPrice(med.nombre,med.id);
@@ -25066,14 +25083,15 @@ function mfGetOptimalQty(med,targetCoverDays){
   const toBuy=Math.max(0,needed-stock);
 
   // Determine actual "units to buy" in physical pills (considering splitFactor)
-  let physicalToBuy=toBuy;
-  // No adjustment needed — the user buys the physical pill, the app tracks doses
+  const physicalToBuy=Math.ceil(toBuy/Math.max(1,med.splitFactor||1));
+  const costo=Math.round(physicalToBuy*med.precio);
 
-  const costo=physicalToBuy*med.precio;
 
-  // Volume discount heuristic (Inkafarma, MiFarma typically 3×2 on certain meds)
-  let discountNote='';
-  if(physicalToBuy>=30)discountNote='💡 Pregunta por descuento por cantidad';
+
+
+  const discountNote=physicalToBuy?'Comprueba promociones por total del pedido y delivery.':'';
+
+
 
   return{needed,toBuy:physicalToBuy,costo,coverDays:targetCoverDays,discountNote};
 }
@@ -25176,8 +25194,8 @@ function mfGetCashflow(){
 
   // Get planned med purchase total
   const needs=mfGetMedNeeds();
-  const bestTimingCard=D.cards.length?mfSafeCardTiming(D.cards[0]):null;
-  const coverDays=bestTimingCard?bestTimingCard.floatDays+5:35;
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
+
   const totalMedCosto=needs.reduce((s,m)=>{const q=mfGetOptimalQty(m,coverDays);return s+q.costo;},0);
   if(totalMedCosto>0){
     if(!events[today])events[today]=[];
@@ -25211,7 +25229,7 @@ function mfGetAlerts(){
 
   // Critical stock
   needs.filter(m=>m.urgency==='critical').forEach(m=>{
-    alerts.push({type:'critical',icon:'🚨',title:`Sin stock: ${m.nombre}`,body:`${m.paciente==='papa'?'Papá':'Mamá'} · ${m.daysLeft<=0?'AGOTADO':`${m.daysLeft}d restantes`}`,action:`nav('med')`});
+    alerts.push({type:'critical',icon:'🚨',title:(m.stock>0?'Reponer pronto · ':'Agotado · ')+escHtml(m.nombre),body:escHtml([m.paciente,m.concentracion,m.dosis,(m.daysLeft||0)+' días completos'].filter(Boolean).join(' · '))});
   });
   needs.filter(m=>m.urgency==='high').forEach(m=>{
     alerts.push({type:'warn',icon:'⏰',title:`Comprar pronto: ${m.nombre}`,body:`${m.daysLeft}d restantes · se acaba el ${mfFmtDateLong(m.runOutDate)}`});
@@ -25245,6 +25263,7 @@ function mfGetAlerts(){
    ═══════════════════════════════════════════════════════════════ */
 function mfTab(tab,btn){
   mfActiveTab=tab;
+  document.getElementById('mf-quick-alerts').hidden=tab!=='inicio';
   ['inicio','timing','compra','tarjeta','flujo'].forEach(t=>{
     const el=document.getElementById('mf-panel-'+t);
     if(el)el.style.display=t===tab?'':'none';
@@ -25259,7 +25278,7 @@ function mfRender(){
   // KPI strip
   const needs=mfGetMedNeeds();
   const urgent=needs.filter(m=>m.urgency==='critical'||m.urgency==='high');
-  const coverDays=35;
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
   const totalCosto=needs.reduce((s,m)=>{const q=mfGetOptimalQty(m,coverDays);return s+q.costo;},0);
   const bestTimings=(D.cards||[]).map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.score-a.score);
   const bestScore=bestTimings[0]?.score||0;
@@ -25274,7 +25293,7 @@ function mfRender(){
       <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-md);color:${urgent.length?'var(--danger)':'var(--accent3)'}">${urgent.length}</div>
     </div>
     <div style="background:linear-gradient(135deg,rgba(62,223,170,.1),rgba(62,223,170,.04));border:1px solid rgba(62,223,170,.18);border-radius:var(--r);padding:10px;backdrop-filter:blur(8px)">
-      <div style="font-size:var(--fs-sm);color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Timing</div>
+      <div style="font-size:var(--fs-sm);color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Momento</div>
       <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-md);color:${bestScore>=80?'var(--accent3)':bestScore>=50?'var(--warn)':'var(--danger)'}">${bestScore}/100</div>
     </div>
   `;
@@ -25316,7 +25335,7 @@ function mfRenderPanel(tab){
 function mfRenderInicio(){
   const el=document.getElementById('mf-panel-inicio');if(!el)return;
   const needs=mfGetMedNeeds();
-  const coverDays=35;
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
 
   // Prediction bars
   let predHtml='';
@@ -25324,7 +25343,7 @@ function mfRenderInicio(){
     predHtml='<div class="al al-i"><span>💡</span><div>Sin medicamentos diarios registrados. Agrega meds con frecuencia diaria.</div></div>';
   }else{
     predHtml=needs.map(m=>{
-      const pct=Math.min(100,Math.max(3,(m.daysLeft/30)*100));
+      const pct=Math.min(100,Math.max(3,(m.daysLeft/coverDays)*100));
       const col=m.urgency==='critical'?'var(--danger)':m.urgency==='high'?'var(--warn)':m.urgency==='medium'?'var(--accent)':'var(--accent3)';
       const badgeC=m.urgency==='critical'?'b-r':m.urgency==='high'?'b-a':m.urgency==='medium'?'b-b':'b-g';
       const pIc={papa:'👴',mama:'👵',general:'🏠'}[m.paciente]||'👤';
@@ -25332,7 +25351,7 @@ function mfRenderInicio(){
       return`<div style="margin-bottom:9px">
         <div class="flex fca fb" style="margin-bottom:3px">
           <div><span class="fw6 tx-sm">${m.nombre}</span><span class="tx-xs tx-m" style="margin-left:5px">${pIc}</span></div>
-          <span class="badge ${badgeC}">${m.daysLeft<=0?'SIN STOCK':m.daysLeft+'d'}</span>
+          <span class="badge ${badgeC}">${!(m.stock>0)?'SIN STOCK':m.daysLeft===0?'Menos de 1 día':m.daysLeft+'d'}</span>
         </div>
         <div class="mf-pbar"><div class="mf-pbar-fill" style="width:${pct}%;background:${col}"></div></div>
         <div class="flex fb" style="margin-top:3px">
@@ -25475,12 +25494,12 @@ function mfRenderCompra(){
   const el=document.getElementById('mf-panel-compra');if(!el)return;
   const needs=mfGetMedNeeds();
 
-  // Determine cover days from best timing
-  let coverDays=35;
-  if(D.cards.length){
-    const bestT=D.cards.map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.floatDays-a.floatDays)[0];
-    coverDays=Math.max(30,bestT.floatDays+5);
-  }
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
+
+
+
+
+
 
   const medsWithQty=needs.map(m=>({...m,...mfGetOptimalQty(m,coverDays)})).filter(m=>m.toBuy>0||m.urgency!=='ok');
 
@@ -25506,8 +25525,8 @@ function mfRenderCompra(){
       ${data.meds.map(m=>`<div class="li" style="padding:7px 0">
         <div class="li-ic" style="background:rgba(167,139,250,.15);color:var(--accent2)">${getMedIcon(m)}</div>
         <div class="li-bd">
-          <div class="li-t" style="font-size:var(--fs-sm)">${m.nombre}</div>
-          <div class="li-s">${m.toBuy} u. · ${m.perDay}/día · cubre ${coverDays}d</div>
+          <div class="li-t" style="font-size:var(--fs-sm)">${escHtml(m.nombre)}</div>
+          <div class="li-s">${m.toBuy} unidades físicas · ${escHtml(m.concentracion||m.dosis||"")} · ${escHtml(m.paciente||"")} · para ${coverDays} días</div>
           ${m.discountNote?`<div class="tx-xs" style="color:var(--warn)">${m.discountNote}</div>`:''}
         </div>
         <div class="li-r"><span class="f2 fw7 tx-sm" style="color:var(--accent3)">${m.precio>0?fmtM(m.costo):'—'}</span></div>
@@ -25532,8 +25551,8 @@ function mfRenderCompra(){
 function mfRenderTarjeta(){
   const el=document.getElementById('mf-panel-tarjeta');if(!el)return;
   const needs=mfGetMedNeeds();
-  let coverDays=35;
-  if(D.cards.length){const bt=D.cards.map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.floatDays-a.floatDays)[0];coverDays=Math.max(30,bt.floatDays+5);}
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
+
   const totalCosto=needs.reduce((s,m)=>{const q=mfGetOptimalQty(m,coverDays);return s+q.costo;},0);
   const pagos=mfGetBestPago(totalCosto);
 
@@ -25629,8 +25648,8 @@ function mfRenderFlujo(){
 /* ── MODAL: LISTA DE COMPRA ── */
 function mfShowShopping(){
   const needs=mfGetMedNeeds();
-  let coverDays=35;
-  if(D.cards.length){const bt=D.cards.map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.floatDays-a.floatDays)[0];coverDays=Math.max(30,bt.floatDays+5);}
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
+
 
   const medsWithQty=needs.filter(m=>mfGetOptimalQty(m,coverDays).toBuy>0).map(m=>({...m,...mfGetOptimalQty(m,coverDays)}));
   const totalCosto=medsWithQty.reduce((s,m)=>s+m.costo,0);
@@ -25688,8 +25707,8 @@ function mfToggleChk(idx){
 
 function mfSendWA(){
   const needs=mfGetMedNeeds();
-  let coverDays=35;
-  if(D.cards.length){const bt=D.cards.map(c=>mfSafeCardTiming(c)).sort((a,b)=>b.floatDays-a.floatDays)[0];coverDays=Math.max(30,bt.floatDays+5);}
+  const coverDays=Number(document.getElementById('sp-days')?.value)||30;
+
   const medsWithQty=needs.filter(m=>mfGetOptimalQty(m,coverDays).toBuy>0).map(m=>({...m,...mfGetOptimalQty(m,coverDays)}));
   const totalCosto=medsWithQty.reduce((s,m)=>s+m.costo,0);
   const groups=mfGroupByStore(medsWithQty);
@@ -26067,7 +26086,7 @@ function renderDailyWidget(){
   const limit=Number(D.config.stockAlertDays)||7;
   const groups=[[],[],[],[]];
   for(const m of D.meds){
-    const units=Number(m.stock)||0, days=m.frecuencia==='diaria'&&(m.dosisXdia>0||m.horario||m.dosis)?Math.floor(units/calcDailyConsume(m)):Infinity;
+    const units=Number(m.stock)||0, days=spDays(m);
     const group=units<=0?0:units<=Number(m.stockMin||0)?1:days<=Math.min(5,limit)?2:days<=limit?3:-1;
     if(group>=0)groups[group].push(m);
   }
@@ -26084,7 +26103,7 @@ function renderDailyWidget(){
   const labels=['Agotados','En el mínimo o por debajo','Hasta '+Math.min(5,limit)+' días','De 6 a '+limit+' días'];
   const rows=groups.map((items,i)=>items.length?`
     <details><summary>${labels[i]} · ${items.length}</summary>
-    ${items.map(m=>escHtml(m.nombre)+' · '+escHtml(String(stockDisplay(m)))+' · '+escHtml(spCoverage(m))+' · '+escHtml(m.dosis||'')+' · '+escHtml(m.paciente||'')).join('<br>')}</details>`:'').join('');
+    ${items.map(m=>escHtml(m.nombre)+' · '+escHtml(String(stockDisplay(m)))+' · '+escHtml(spCoverage(m))+' · '+escHtml([m.concentracion,m.dosis].filter(Boolean).join(' · '))+' · '+escHtml(m.paciente||'')).join('<br>')}</details>`:'').join('');
   el.innerHTML=`<section class="sp-stock">
     <div><b>Medicamentos · ${count} por revisar</b><button data-gm-on-click="nav" data-gm-args='["stock"]'>Ver stock ›</button></div>
     ${rows||'Sin alertas de stock'}
@@ -26127,11 +26146,10 @@ function checkSmartNotifications(){
 
   // Stock crítico
   D.meds.forEach(m=>{
-    const daily=m.frecuencia==='diaria'&&(m.dosisXdia>0||m.horario||m.dosis);
-    const d=daily?Math.floor((m.stock||0)/calcDailyConsume(m)):Infinity;
+    const d=spDays(m);
     const out=!(m.stock>0);
     if(out||m.stock<=Number(m.stockMin||0)||d<=(D.config.stockAlertDays||7)){
-      alerts.push({type:out?'danger':'warn',icon:out?'🚨':'⏰',title:escHtml(m.nombre)+(out?' · agotado':' · reponer'),body:escHtml([m.paciente,m.dosis,spCoverage(m)].filter(Boolean).join(' · '))});
+      alerts.push({type:out?'danger':'warn',icon:out?'🚨':'⏰',title:escHtml(m.nombre)+(out?' · agotado':' · reponer'),body:escHtml([m.paciente,m.concentracion,m.dosis,spCoverage(m)].filter(Boolean).join(' · '))});
     }
 
 
@@ -27793,7 +27811,7 @@ function medItems(g){
 /* Parse unit price from a gasto item */
 function unitPriceOf(it,g){
   const qty=Math.max(1,+it.qty||1);
-  const precio=+it.precio||+g.monto||0;
+  const precio=g.medItems?.length?spCost(g,it):Number(g.monto||0);
   return precio/qty;
 }
 
@@ -27818,9 +27836,9 @@ window.renderStock=function(){
   // lazy panels only if visible
   const at=document.querySelector('#stock-tabs .tb.active');
   if(at){
-    const id=at.textContent.trim();
-    const map={'📊 KPIs':'kpis','🔠 ABC':'abc','📋 Kárdex':'kardex','🔮 Forecast':'forecast','🏪 Proveed.':'proveedores','📑 Informe':'informe'};
-    const key=map[id];
+    const key=JSON.parse(at.dataset.gmArgs||'[]')[0];
+
+
     if(key&&key!=='kpis'){stockTab(key,at);}
   }
 };
@@ -27967,7 +27985,7 @@ function renderStockABC(){
       items.forEach(it=>{
         const k=(it.nombre||it.detalle||'').toLowerCase().trim()||'sin nombre';
         if(!byItem[k]){byItem[k]={nombre:it.nombre||it.detalle||k,total:0};}
-        byItem[k].total+=(+it.precio||+g.monto/Math.max(1,items.length));
+        byItem[k].total+=(g.medItems?.length?spCost(g,it):+g.monto||0);
       });
     } else {
       const k=(g.detalle||g.subcategoria||'otros').toLowerCase().trim();
@@ -28007,7 +28025,7 @@ window.renderStockKardex=function(){
     const items=medItems(g);
     if(items.length){
       items.forEach(it=>{
-        movs.push({fecha:g.fecha,tipo:'Compra',nombre:it.nombre||it.detalle||'Med.',qty:+(it.qty||1),precio:+(it.precio||0),precioUnit:unitPriceOf(it,g),farmacia:g.farmacia||'—',formaPago:g.formaPago||'—',gastoId:g.id});
+        movs.push({fecha:g.fecha,tipo:'Compra',nombre:it.nombre||it.detalle||'Med.',qty:+(it.qty||1),precio:+(it.precio||0),precioUnit:unitPriceOf(it,g),farmacia:spChannel(g),formaPago:g.formaPago||'—',gastoId:g.id});
       });
     } else {
       movs.push({fecha:g.fecha,tipo:'Compra',nombre:g.detalle||g.subcategoria||'Med.',qty:1,precio:+(g.monto||0),precioUnit:+(g.monto||0),farmacia:g.farmacia||'—',formaPago:g.formaPago||'—',gastoId:g.id});
@@ -28029,11 +28047,11 @@ window.renderStockKardex=function(){
       <div style="font-size:var(--fs-lg)">📥</div>
       <div style="flex:1;min-width:0">
         <div style="font-weight:600;font-size:var(--fs-xs)">${m.nombre}</div>
-        <div style="font-size:var(--fs-sm);color:var(--text3)">${m.fecha} · ${m.farmacia} · ${m.formaPago}</div>
+        <div style="font-size:var(--fs-sm);color:var(--text3)">${m.fecha} · ${escHtml(m.farmacia)} · ${m.formaPago}</div>
       </div>
       <div style="text-align:right;flex-shrink:0">
         <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-sm);color:var(--accent3)">+${m.qty} u</div>
-        <div style="font-size:var(--fs-sm);color:var(--text2)">S/${m.precioUnit.toFixed(2)}/u</div>
+        <div style="font-size:var(--fs-sm);color:var(--text2)">S/${(m.precioUnit/100).toFixed(3)}/u</div>
       </div>
     </div>`).join('');
 };
@@ -28061,7 +28079,7 @@ function renderStockForecast(){
     const next30=Math.ceil(avgPerMonth);
     const stockMed=(D.meds||[]).find(m=>(m.nombre||'').toLowerCase()===i.nombre.toLowerCase());
     const cur=stockMed?+(stockMed.stock||stockMed.unidades||0):0;
-    const dias=avgPerMonth>0?Math.round(cur/(avgPerMonth/30)):999;
+    const dias=stockMed?.frecuencia==="diaria"?daysLeftMed(stockMed):avgPerMonth>0?Math.round(cur/(avgPerMonth/30)):999;
     return {...i,avgPerMonth,next30,cur,dias,stockMed:stockMed||null};
   }).sort((a,b)=>a.dias-b.dias);
   if(!forecasts.length){el.innerHTML='<div style="text-align:center;color:var(--text3);padding:16px;font-size:var(--fs-xs)">Sin historial para proyectar</div>';return;}
@@ -28077,9 +28095,10 @@ function renderStockForecast(){
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:var(--fs-sm);color:var(--text2)">
         <span>Stock: <b style="color:var(--text)">${stockLabel}</b></span>
-        <span>Próx 30d: <b style="color:var(--accent2)">${f.next30} u</b></span>
+        <span>Media histórica: <b style="color:var(--accent2)">${f.next30} u</b></span>
         <span>Cobertura: <b style="color:${color}">${f.dias>=999?'+90':f.dias} d</b></span>
       </div>
+      <small>${stockMed?.frecuencia==='diaria'?escHtml(spCoverage(stockMed)):'Estimación por compras históricas'}</small>
     </div>`;
   }).join('');
 }
@@ -28088,9 +28107,9 @@ function renderStockForecast(){
 function renderStockProv(){
   const el=document.getElementById('sk-prov-list');
   if(!el)return;
-  const byProv={};
+  const byProv=Object.create(null);
   gastosMed().forEach(g=>{
-    const farm=g.farmacia||'Farmacia sin nombre';
+    const farm=spChannel(g);
     if(!byProv[farm]){byProv[farm]={nombre:farm,compras:0,totalGasto:0,totalUnits:0,precios:[]};}
     byProv[farm].compras++;
     byProv[farm].totalGasto+=(+g.monto||0);
@@ -28098,33 +28117,34 @@ function renderStockProv(){
     items.forEach(it=>{
       const qty=Math.max(1,+it.qty||1);
       byProv[farm].totalUnits+=qty;
-      byProv[farm].precios.push((+it.precio||+g.monto||0)/qty);
+      byProv[farm].precios.push(unitPriceOf(it,g));
     });
     if(!items.length){byProv[farm].totalUnits++;byProv[farm].precios.push(+g.monto||0);}
   });
   const provs=Object.values(byProv).map(p=>{
-    const avg=p.precios.length?p.precios.reduce((s,v)=>s+v,0)/p.precios.length:0;
+    const avg=p.totalGasto/Math.max(1,p.totalUnits);
     return{...p,avgUnit:avg};
   }).sort((a,b)=>a.avgUnit-b.avgUnit);
   if(!provs.length){el.innerHTML='<div style="text-align:center;color:var(--text3);padding:16px;font-size:var(--fs-xs)">Sin datos de proveedores</div>';return;}
   const minU=provs[0].avgUnit||1;
   el.innerHTML=provs.map((p,i)=>{
-    const score=minU>0?Math.round((minU/Math.max(p.avgUnit,0.01))*100):50;
-    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
-    const color=i===0?'var(--accent3)':i===1?'var(--warn)':'var(--text2)';
+    const color='var(--text2)';
+
+
     return`<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)">
-      <div style="font-size:var(--fs-xl);min-width:24px">${medal||'#'+(i+1)}</div>
+
       <div style="flex:1;min-width:0">
-        <div style="font-weight:700;font-size:var(--fs-sm)">${p.nombre}</div>
+        <div style="font-weight:700;font-size:var(--fs-sm)">${escHtml(p.nombre)}</div>
         <div style="font-size:var(--fs-sm);color:var(--text3)">${p.compras} compra${p.compras!==1?'s':''} · S/${fromCents(p.totalGasto).toFixed(2)} total</div>
-        <div class="pbar" style="margin-top:4px"><div class="pf pf-g" style="width:${score}%"></div></div>
+
       </div>
       <div style="text-align:right;flex-shrink:0">
         <div style="font-family:var(--font2);font-weight:700;font-size:var(--fs-sm);color:${color}">S/${fromCents(p.avgUnit).toFixed(2)}<span style="font-size:var(--fs-xs);color:var(--text3)">/u</span></div>
-        <div style="font-size:var(--fs-sm);color:var(--text3)">Score ${score}</div>
+        <div class="tx-xs tx-m">Promedio</div>
       </div>
     </div>`;
   }).join('');
+  el.insertAdjacentHTML('afterbegin','<p class="tx-sm">Promedio de todos los productos, con descuentos y envío. Compara la misma presentación por código.</p><button class="sp-btn" data-sp="code">Comparar por producto</button>');
 }
 
 /* ─── Informe Ejecutivo ─── */
@@ -31798,7 +31818,7 @@ function speech(fn){
  try{r.start();status('Escuchando…')}catch{recog=null;status('Micrófono no disponible.',true)}
 }
 function stop(){session++;recog?.abort();recog=null;engine?.terminate();engine=null;pending=false}
-dlg.onclose=()=>{window.speechSynthesis?.cancel();stop();dlg.replaceChildren()};
+dlg.onclose=()=>{if(dlg.open)return;window.speechSynthesis?.cancel();stop();dlg.replaceChildren()};
 function show(title,html){
  stop();dlg.innerHTML=`<div class="sp-line"><strong>${title}</strong><button id="sp-close" aria-label="Cerrar">✕</button></div>${html}`;
  by('sp-close').onclick=()=>dlg.close();dlg.showModal();dlg.scrollTop=0;
@@ -32073,6 +32093,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.sp==='code')SPM.lookup(b.dataset.row);
  else SP.open(b.dataset.sp==='bot');
 });
+document.getElementById('sp-days').addEventListener('change',()=>mfRender());
 
 </script>
 </html>
