@@ -3704,6 +3704,26 @@ select:focus:not(:focus-visible) {
     return res;
   }
 
+  /* SEGURIDAD v5 (22-dic-2026): Claude por servidor.
+   * La clave de Claude ya no vive en el navegador: está como secreto en la
+   * función ia-claude de Supabase (supabase/functions/ia-claude). Aquí solo
+   * viaja la clave de la app (gastomedIaToken), que se cambia sin tocar Anthropic.
+   * REGLA: no logues ni pongas la clave de la app en mensajes de error. */
+  window._gmClaudeServidor = async function(tarea, system, messages, signal) {
+    if (!_SB_URL || !_SB_KEY) throw new Error('SB_NO_CREDS');
+    const token = LS.g('gastomedIaToken', '') || '';
+    if (!token) throw new Error('NO_KEY_CLAUDE');
+    const res = await fetch(_SB_URL + '/functions/v1/ia-claude', {
+      method: 'POST', signal,
+      headers: { 'Content-Type': 'application/json', 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'x-gastomed-token': token },
+      body: JSON.stringify({ tarea, system, messages })
+    });
+    let d = {};
+    try { d = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error(d.error || ('HTTP ' + res.status));
+    return d.texto || '';
+  };
+
   window._fbLoad = async function() {
     const userId = getSbUserId();
     const res = await _sbFetch(
@@ -5645,7 +5665,7 @@ window.addEventListener('load',function(){
       <div class="tx-xs tx-m mb10">Elige tu IA preferida. Las keys se guardan solo en tu dispositivo.</div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
         <span style="font-size:var(--fs-sm);font-weight:700;min-width:72px">🟣 Claude</span>
-        <input id="cfg-apikey" type="password" class="fc" placeholder="sk-ant-..." style="flex:1;font-size:var(--fs-sm)" autocomplete="new-password">
+        <input id="cfg-apikey" type="password" class="fc" placeholder="Clave de la app (función ia-claude)" style="flex:1;font-size:var(--fs-sm)" autocomplete="new-password">
         <button class="btn btn-p btn-sm" data-gm-on-click="saveApiKey">💾</button>
       </div>
       <div id="apikey-status" class="tx-xs mb8" style="color:var(--accent3);min-height:14px;padding-left:78px"></div>
@@ -6951,7 +6971,8 @@ const LS = {
      * del dispositivo del usuario vía window.storage.
      * ══════════════════════════════════════════════════════════════════ */
     const _WS_DENYLIST = new Set([
-      'gastomedApiKey',      // Anthropic API key del usuario — NUNCA a servidores externos
+      'gastomedApiKey',      // Anthropic API key del usuario (ya no se usa; se borra al abrir Ajustes)
+      'gastomedIaToken',     // clave de la app para la función ia-claude — NUNCA a servidores externos
       'gastomedGeminiKey',   // Google Gemini API key — NUNCA a servidores externos
       'gastomedGroqKey',     // Groq API key — NUNCA a servidores externos
       'gm_sb_token',         // token de sesión Supabase
@@ -10094,51 +10115,19 @@ Reglas: tipo_registro=gasto para compras, ingreso para cobros/ventas, pago para 
 
     // ── Motor de visión: Claude (solo standalone con API key propia) ──
     async function _visionClaude(){
-      /* ══ SEGURIDAD — API key del usuario en llamadas browser-side ════════
-       * RIESGO CONOCIDO: la key viaja en el header de un fetch() del navegador.
-       * Esto es visible en DevTools → Network para el usuario y para cualquier
-       * script que haya sido inyectado (XSS). Por eso los fixes XSS son críticos.
-       *
-       * POR QUÉ SE ACEPTA ESTE RIESGO:
-       *   1. El header 'anthropic-dangerous-direct-browser-access' es explícito.
-       *   2. La key es del propio usuario — no es una key compartida de la app.
-       *   3. Sin backend propio, no hay alternativa sin exponer la key de alguna forma.
-       *
-       * MITIGACIONES APLICADAS:
-       *   ✅ La key NO va a window.storage (no sale hacia Anthropic en artefactos).
-       *   ✅ La key solo vive en IDB/localStorage del dispositivo del usuario.
-       *   ✅ La key nunca se loguea (ni siquiera los primeros caracteres).
-       *   ✅ CSP restringe los dominios a los que puede ir una request.
-       *
-       * MEJORA FUTURA: crear un proxy backend mínimo (Cloudflare Worker / Edge
-       * Function) que reciba el request, agregue la key server-side y devuelva
-       * la respuesta. El cliente nunca vería la key. Ver issue #api-proxy.
-       *
-       * REGLA: No logues, no serialices, no incluyas la key en mensajes de error
-       *        ni en reportes de analytics. Ni siquiera los últimos 4 caracteres.
-       * ════════════════════════════════════════════════════════════════════ */
-      const apiKey=LS.g('gastomedApiKey','')||'';
-      if(!apiKey) throw new Error('NO_KEY_CLAUDE');
-      const body={model:'claude-sonnet-4-20250514',max_tokens:1000,system:systemPrompt,
-        messages:[{role:'user',content:[
+      /* SEGURIDAD v5 (22-dic-2026): la llamada va por la función ia-claude de
+       * Supabase, que guarda la clave de Claude como secreto. El navegador solo
+       * manda la clave de la app. Ver window._gmClaudeServidor. */
+      const texto=await window._gmClaudeServidor('vision',systemPrompt,[{role:'user',content:[
           {type:'image',source:{type:'base64',media_type:mt,data:b64}},
           {type:'text',text:'Analiza este ticket/recibo. Devuelve solo el JSON.'}
-        ]}]};
-      const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
-        headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify(body)});
-      if(!resp.ok){
-        const e=await resp.json();
-        // REGLA: No incluyas apiKey ni fragmentos de ella en el mensaje de error
-        throw new Error(e.error?.message||'HTTP '+resp.status);
-      }
-      const data=await resp.json();
-      return data.content?.[0]?.text||'{}';
+        ]}]);
+      return texto||'{}';
     }
 
     let result;
     const gemKey=LS.g('gastomedGeminiKey','')||'';
-    const claudeKey=LS.g('gastomedApiKey','')||'';
+    const claudeKey=LS.g('gastomedIaToken','')||'';
 
     if(_isInArtifact()){
       // Dentro del artifact de Claude.ai: el proxy NO soporta imágenes base64 grandes
@@ -20582,24 +20571,24 @@ function renderConfig(){
   }
   // Load API keys
   const akEl=document.getElementById('cfg-apikey');
-  if(akEl){const sv=LS.g('gastomedApiKey','')||'';akEl.value=sv;const st=document.getElementById('apikey-status');if(st)st.textContent=sv?'✅ Key configurada':'';}
+  // SEGURIDAD v5: la clave de Claude ya no se guarda en el dispositivo; se borra la vieja si quedó.
+  if(LS.g('gastomedApiKey',''))LS.remove('gastomedApiKey');
+  if(akEl){const sv=LS.g('gastomedIaToken','')||'';akEl.value=sv;const st=document.getElementById('apikey-status');if(st)st.textContent=sv?'✅ Clave de la app configurada':'';}
   const gkEl=document.getElementById('cfg-gemini-key');
   if(gkEl){const sv=LS.g('gastomedGeminiKey','')||'';gkEl.value=sv;const st=document.getElementById('gemini-key-status');if(st)st.textContent=sv?'✅ Key configurada':'';}
   const grkEl=document.getElementById('cfg-groq-key');
   if(grkEl){const sv=LS.g('gastomedGroqKey','')||'';grkEl.value=sv;const st=document.getElementById('groq-key-status');if(st)st.textContent=sv?'✅ Key configurada':'';}
 }
 function saveApiKey(){
-  const val=(document.getElementById('cfg-apikey')?.value||'').trim();
-  // Validación de formato: Claude keys tienen formato sk-ant-api03-...
-  if(val&&!val.startsWith('sk-ant-')){toast('⚠️ La key debe empezar con sk-ant-');return;}
-  if(val&&val.length<20){toast('⚠️ La key parece incompleta');return;}
-  // Limpiar espacios/saltos que el usuario pega accidentalmente
-  const clean=val.replace(/\s+/g,'');
-  if(clean)LS.s('gastomedApiKey',clean);
-  else LS.remove('gastomedApiKey');
+  const val=(document.getElementById('cfg-apikey')?.value||'').trim().replace(/\s+/g,'');
+  // La clave de Claude (sk-ant-…) va como secreto en Supabase, nunca aquí.
+  if(val.startsWith('sk-ant-')){toast('⚠️ Esa es la clave de Claude: va como secreto ANTHROPIC_API_KEY en Supabase, no aquí');return;}
+  if(val&&val.length<24){toast('⚠️ La clave de la app parece incompleta');return;}
+  if(val)LS.s('gastomedIaToken',val);
+  else LS.remove('gastomedIaToken');
   const st=document.getElementById('apikey-status');
-  if(st)st.textContent=val?'✅ API Key Claude guardada':'🗑️ Eliminada';
-  toast(val?'✅ Claude API Key guardada':'Claude API Key eliminada');
+  if(st)st.textContent=val?'✅ Clave de la app guardada':'🗑️ Eliminada';
+  toast(val?'✅ Clave de la app guardada':'Clave de la app eliminada');
 }
 function saveGeminiKey(){
   const val=(document.getElementById('cfg-gemini-key')?.value||'').trim();
@@ -22434,11 +22423,7 @@ async function runAI(){
     /* SEGURIDAD — ver comentario completo en _visionClaude() sobre riesgos
      * de usar API keys en fetch() del navegador y mitigaciones aplicadas.
      * REGLA: No logues ni serialices la key. No la incluyas en errores. */
-    const _medApiKey=LS.g('gastomedApiKey','')||'';
-    if(!_medApiKey) throw new Error('NO_KEY_CLAUDE');
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':_medApiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content}]})});
-    const data=await resp.json();
-    const text=data.content&&data.content[0]?data.content[0].text:'Sin respuesta.';
+    const text=(await window._gmClaudeServidor('receta','',[{role:'user',content}]))||'Sin respuesta.';
     /* FIX XSS v3.1: la respuesta de la IA se insertaba con .replace(\n,<br>) crudo
      * en innerHTML. Un modelo comprometido (o error de prompt injection) podría
      * devolver HTML/scripts maliciosos. Usar escHtml() + <br> es la forma correcta.
@@ -26306,7 +26291,7 @@ function openAIChat(){
   const modal=document.createElement('div');
   modal.style.cssText='display:flex;flex-direction:column;width:100%;height:100%;border-radius:0;overflow:hidden;background:#060c18;';
 
-  const hasClaudeKey=!!LS.g('gastomedApiKey','');
+  const hasClaudeKey=!!LS.g('gastomedIaToken','');
   const hasGeminiKey=!!LS.g('gastomedGeminiKey','');
 
   const modelOpts=[
@@ -26424,7 +26409,7 @@ function aiSetModel(val,btn){
   // update status
   const dot=document.getElementById('ai-status-dot');
   if(dot){
-    const hasKey=val==='claude'?!!LS.g('gastomedApiKey',''):!!LS.g('gastomedGeminiKey','');
+    const hasKey=val==='claude'?!!LS.g('gastomedIaToken',''):!!LS.g('gastomedGeminiKey','');
     dot.style.color=hasKey?'var(--accent3)':'#f87171';
     dot.textContent=hasKey?'● conectado':'● sin API Key · configura en Ajustes';
   }
@@ -26630,7 +26615,7 @@ async function _callClaude(ctx,history){
     const resp=await _fetch('https://api.anthropic.com/v1/messages',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2800,system:ctx,messages:history})
+      body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:4000,system:ctx,messages:history})
     });
     if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||resp.status);}
     const data=await resp.json();
@@ -26641,20 +26626,9 @@ async function _callClaude(ctx,history){
    * de API keys en browser fetch(). Mitigaciones aplicadas: denylist en LS.s,
    * CSP restrictiva, no logging de la key, rate limiter activo arriba.
    * REGLA: No logues ni serialices la key. No la incluyas en errores. */
-  const apiKey=LS.g('gastomedApiKey','')||'';
-  if(!apiKey) throw new Error('NO_KEY_CLAUDE');
-  const resp=await _fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2800,system:ctx,messages:history})
-  });
-  if(!resp.ok){
-    const e=await resp.json();
-    // REGLA: No incluyas apiKey ni fragmentos de ella en el mensaje de error
-    throw new Error(e.error?.message||resp.status);
-  }
-  const data=await resp.json();
-  return data.content?.[0]?.text||'Sin respuesta.';
+  try{
+    return (await window._gmClaudeServidor('chat',ctx,history,_ac.signal))||'Sin respuesta.';
+  }finally{ clearTimeout(_tid); }
 }
 
 async function _callGemini(ctx,history,userMsg){
