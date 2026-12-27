@@ -1,0 +1,227 @@
+/* micro-interacciones v1 · MIT · sin dependencias
+   Usa los tokens de motion.tokens.css y de la paleta si existen; si no, sus propios valores. */
+:root{
+  --mi-acc:var(--color-primary,#e11d74);
+  --mi-ok:var(--color-success,#16a34a);
+  --mi-err:var(--color-error,#dc2626);
+  --mi-fg:var(--color-text,#16161d);
+  --mi-sup:var(--color-surface,#fff);
+  --mi-borde:var(--color-border,#e3e3ea);
+  --mi-sombra:0 1px 2px rgb(0 0 0/.06),0 8px 24px rgb(0 0 0/.10);
+  --mi-sombra-alta:0 2px 4px rgb(0 0 0/.08),0 18px 40px rgb(0 0 0/.18);
+  --mi-toque:var(--v-toque,100ms);
+  --mi-rapida:var(--v-rapida,180ms);
+  --mi-base:var(--v-base,300ms);
+  --mi-amplia:var(--v-amplia,460ms);
+  --mi-resorte:var(--a-resorte,cubic-bezier(.34,1.56,.64,1));
+  --mi-resorte-medio:var(--a-resorte-medio,cubic-bezier(.3,1.25,.6,1));
+  --mi-petalo:var(--a-petalo,cubic-bezier(.16,1,.3,1));
+  --mi-papel:var(--a-papel,cubic-bezier(.65,0,.35,1));
+  --mi-luz:var(--a-luz,cubic-bezier(.2,0,0,1));
+  --mi-paso:200ms;           /* 22 entrada escalonada: 0,2 s como el video */
+  --mi-hold:2s;              /* 02 mantener pulsado: se llena en 2 s */
+  --mi-drain:.2s;            /*    y se vacía en 0,2 s */
+}
+:root[data-theme="dark"],.mi-dark{
+  --mi-fg:var(--color-text,#f2f2f7);--mi-sup:var(--color-surface,#1d1d26);--mi-borde:var(--color-border,#34343f);
+  --mi-sombra:0 1px 2px rgb(0 0 0/.4),0 8px 24px rgb(0 0 0/.45);--mi-sombra-alta:0 2px 4px rgb(0 0 0/.5),0 18px 40px rgb(0 0 0/.6);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --mi-fg:var(--color-text,#f2f2f7);--mi-sup:var(--color-surface,#1d1d26);--mi-borde:var(--color-border,#34343f);
+  --mi-sombra:0 1px 2px rgb(0 0 0/.4),0 8px 24px rgb(0 0 0/.45);--mi-sombra-alta:0 2px 4px rgb(0 0 0/.5),0 18px 40px rgb(0 0 0/.6);}}
+
+/* 03 Esquinas concéntricas: radio interior = exterior - relleno */
+.mi-concentric{--mi-r:24px;--mi-pad:12px;border-radius:var(--mi-r);padding:var(--mi-pad)}
+.mi-concentric>*{border-radius:max(0px,calc(var(--mi-r) - var(--mi-pad)))}
+
+/* 04 Números tabulares */
+.mi-num,[data-mi-num],output,time{font-variant-numeric:tabular-nums}
+
+/* 02 Mantener pulsado */
+[data-mi="hold"]{position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-mi="hold"]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mi-hold-fill,var(--mi-err));transform-origin:left;transform:scaleX(var(--mi-p,0))}
+[data-mi="hold"]{--mi-p:0;transition:--mi-p var(--mi-drain) var(--mi-luz),color var(--mi-rapida)}
+[data-mi="hold"].mi-holding{--mi-p:1;transition:--mi-p var(--mi-hold) linear}
+@property --mi-p{syntax:"<number>";inherits:true;initial-value:0}
+
+/* 05 Menús con origen y 01 triángulo */
+[data-mi="origin"]{transform-origin:var(--mi-ox,50%) var(--mi-oy,0);transition:transform var(--mi-rapida) var(--mi-petalo),opacity var(--mi-rapida),display var(--mi-rapida) allow-discrete,overlay var(--mi-rapida) allow-discrete}
+[data-mi="origin"]:not(:popover-open):not([data-open]){transform:scale(var(--mi-from,.9));opacity:0}
+[data-mi="origin"]:is(:popover-open,[data-open]){transform:none;opacity:1}
+@starting-style{[data-mi="origin"]:is(:popover-open,[data-open]){transform:scale(var(--mi-from,.9));opacity:0}}
+[data-mi="safe"] [role="menu"]{display:none}
+[data-mi="safe"] .mi-abierto>[role="menu"]{display:block}
+.mi-tri-on [role="menuitem"]:not(.mi-abierto){pointer-events:none}
+
+/* 06 Pulso de confirmación */
+.mi-pulse{animation:mi-pulse var(--mi-amplia) var(--mi-resorte)}
+@keyframes mi-pulse{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--mi-acc) 55%,transparent)}35%{transform:scale(1.4)}100%{transform:scale(1);box-shadow:0 0 0 14px transparent}}
+
+/* 07 Expandir el elemento */
+.mi-expand-capa.mi-dentro{position:absolute}
+.mi-expand-capa{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--mi-sup);transition:clip-path var(--mi-amplia) var(--mi-petalo)}
+
+/* 08 Cambio de ícono con desenfoque */
+.mi-swap{display:inline-grid;place-items:center}
+.mi-swap>*{grid-area:1/1;transition:opacity var(--mi-amplia) var(--mi-luz),filter var(--mi-amplia) var(--mi-luz),transform var(--mi-amplia) var(--mi-resorte)}
+.mi-swap>:last-child,.mi-swap.is-on>:first-child{opacity:0;filter:blur(8px);transform:scale(.4)}
+.mi-swap.is-on>:last-child{opacity:1;filter:none;transform:none}
+
+/* 09 Desplazamiento elástico */
+[data-mi="elastic"]{overscroll-behavior:none}
+[data-mi="elastic"]>*{will-change:transform}
+
+/* 10 Preparar el foco */
+dialog.mi-focus{border:0;border-radius:20px;box-shadow:var(--mi-sombra-alta);transition:transform var(--mi-base) var(--mi-resorte-medio),opacity var(--mi-rapida),display var(--mi-base) allow-discrete,overlay var(--mi-base) allow-discrete;transform:scale(.94);opacity:0}
+dialog.mi-focus[open]{transform:none;opacity:1}
+@starting-style{dialog.mi-focus[open]{transform:scale(.94);opacity:0}}
+dialog.mi-focus::backdrop{background:rgb(10 10 20/.18)}
+.mi-stage{transition:transform var(--mi-base) var(--mi-papel),filter var(--mi-base)}
+body:has(dialog.mi-focus[open]) .mi-stage,.mi-atras{transform:scale(.95);filter:brightness(.78) saturate(.6)}
+
+/* 11 Modo oscuro desde el botón */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* 14 Elevación al arrastrar */
+[data-mi="sort"]>*{transition:transform var(--mi-base) var(--mi-papel),box-shadow var(--mi-rapida);touch-action:pan-y}
+[data-mi="sort"] .mi-lift{position:relative;z-index:2;transition:box-shadow var(--mi-rapida),scale var(--mi-rapida) var(--mi-resorte);scale:1.03;box-shadow:var(--mi-sombra-alta);cursor:grabbing}
+[data-mi-handle]{cursor:grab;touch-action:none}
+[data-mi="sort"].mi-ordenando{user-select:none;-webkit-user-select:none}
+
+/* 15 Despliegue de avatares */
+.mi-avatars{display:flex;padding-left:14px}
+.mi-avatars>*{margin-left:-14px;transition:margin var(--mi-base) var(--mi-resorte-medio),transform var(--mi-base) var(--mi-resorte)}
+.mi-avatars:is(:hover,:focus-within)>*{margin-left:4px}
+.mi-avatars>*:hover{transform:translateY(-3px)}
+.mi-avatars [data-name]::after{content:attr(data-name);display:block;font-size:.72em;text-align:center;opacity:0;transform:translateY(-4px);transition:opacity var(--mi-rapida),transform var(--mi-rapida)}
+.mi-avatars:is(:hover,:focus-within) [data-name]::after{opacity:.7;transform:none}
+
+/* 16 Pila de notificaciones */
+.mi-toasts{position:fixed;z-index:60;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));display:grid;list-style:none;margin:0;padding:0}
+.mi-toasts>li{grid-area:1/1;align-self:end;background:var(--mi-sup);color:var(--mi-fg);border:1px solid var(--mi-borde);border-radius:14px;padding:12px 14px;box-shadow:var(--mi-sombra);display:flex;gap:10px;align-items:center;
+  transform:translateY(calc(var(--i)*-10px)) scale(calc(1 - var(--i)*.05));opacity:calc(1 - var(--i)*.25);transition:transform var(--mi-amplia) var(--mi-resorte-medio),opacity var(--mi-base)}
+.mi-toasts>li[data-i="3"],.mi-toasts>li[data-i="4"]{opacity:0}
+.mi-toasts:is(:hover,:focus-within,.abierta)>li{transform:translateY(calc(var(--i)*-100% - var(--i)*8px));opacity:1}
+.mi-toasts.mi-dentro{position:absolute;right:12px;bottom:12px;width:min(270px,calc(100% - 24px))}
+.mi-toasts>li .mi-deshacer{margin-left:auto;border:0;background:none;color:var(--mi-acc);font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}
+.mi-toasts>li.mi-in{transform:translateY(120%);opacity:0}
+.mi-toasts>li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--t,var(--mi-acc));flex:none}
+
+/* 17 Acciones al deslizar */
+[data-mi="swipe"]{position:relative;overflow:hidden}
+[data-mi="swipe"]>.mi-actions{position:absolute;inset:0 0 0 auto;display:flex}
+[data-mi="swipe"]>.mi-actions>*{border:0;padding:0 18px;color:#fff;font:inherit;font-weight:600}
+[data-mi="swipe"]>.mi-row{position:relative;background:var(--mi-sup);touch-action:pan-y;transition:transform var(--mi-base) var(--mi-resorte-medio)}
+[data-mi="swipe"].mi-arrastra>.mi-row{transition:none}
+[data-mi="swipe"]>.mi-row{cursor:grab}
+[data-mi="swipe"].mi-lleno>.mi-actions{left:0}
+[data-mi="swipe"].mi-lleno>.mi-actions>:first-child{flex:1}
+[data-mi="swipe"].mi-lleno>.mi-actions>:not(:first-child){display:none}
+
+/* 18 Dibujo de la marca de verificación */
+.mi-check{--s:56px;width:var(--s);height:var(--s);display:inline-block;color:var(--mi-fg)}
+.mi-check svg{width:100%;height:100%;overflow:visible}
+.mi-check circle{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:110;transform-origin:center;animation:mi-giro .9s linear infinite;transition:stroke-dashoffset var(--mi-base) var(--mi-luz),fill var(--mi-rapida) var(--mi-base),stroke var(--mi-rapida)}
+.mi-check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset var(--mi-base) var(--mi-papel) calc(var(--mi-base)*1.6)}
+.mi-check.is-done circle{stroke-dashoffset:0;animation-play-state:paused;stroke:var(--mi-ok);fill:var(--mi-ok)}
+.mi-check.is-done path{stroke-dashoffset:0}
+.mi-check.is-done svg{animation:mi-pulse var(--mi-amplia) var(--mi-resorte) calc(var(--mi-base)*1.2)}
+@keyframes mi-giro{to{rotate:360deg}}
+
+/* 19 Profundidad del carrusel */
+[data-mi="depth"]{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 40%;scrollbar-width:none}
+[data-mi="depth"]>*{flex:none;scroll-snap-align:center;transform:scale(calc(1 - var(--d,1)*.16));opacity:calc(1 - var(--d,1)*.45);transition:transform 80ms linear,opacity 80ms linear}
+
+/* 21 Pestañas deslizantes */
+[data-mi="tabs"]{position:relative;isolation:isolate}
+[data-mi="tabs"]>.mi-ind{position:absolute;z-index:-1;left:var(--l,0);right:var(--r,0);top:var(--y,0);height:var(--h,100%);border-radius:inherit;background:var(--mi-sup);box-shadow:var(--mi-sombra);transition:left var(--mi-base) var(--mi-resorte-medio) var(--dl,0ms),right var(--mi-base) var(--mi-resorte-medio) var(--dr,0ms),top var(--mi-base),height var(--mi-base)}
+
+/* 22 Entrada escalonada (tope 6 piezas) */
+[data-mi="stagger"]>*{opacity:0;transform:translateY(14px);filter:blur(4px)}
+[data-mi="stagger"].mi-visto>*{opacity:1;transform:none;filter:none;transition:opacity var(--mi-amplia) var(--mi-petalo),transform var(--mi-amplia) var(--mi-petalo),filter var(--mi-amplia);transition-delay:calc(min(var(--i,0),6)*var(--mi-paso))}
+
+/* 23 Me gusta optimista */
+.mi-pop{animation:mi-pop var(--mi-amplia) var(--mi-resorte)}
+@keyframes mi-pop{0%{transform:scale(1)}30%{transform:scale(.8)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* 24 Sacudida de error */
+.mi-shake{animation:mi-shake .4s var(--mi-papel)}
+@keyframes mi-shake{0%,100%{translate:0}15%{translate:-8px}30%{translate:8px}45%{translate:-6px}60%{translate:6px}75%{translate:-3px}90%{translate:3px}}
+
+/* 25 Información emergente */
+.mi-tip{position:fixed;z-index:70;pointer-events:none;background:var(--mi-fg);color:var(--mi-sup);font-size:12px;line-height:1.3;padding:6px 9px;border-radius:8px;max-width:240px;opacity:0;translate:0 4px;transition:opacity var(--mi-rapida),translate var(--mi-rapida) var(--mi-petalo)}
+.mi-tip.on{opacity:1;translate:0}
+.mi-tip.ya{transition:none}
+
+/* 26 botón que se hunde al pulsar */
+.mi-press{transition:transform var(--mi-toque) var(--mi-luz)}
+.mi-press:active:not(:disabled){transform:scale(.96)}
+
+/* 27 estado dentro del botón */
+.mi-estado{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mi-estado[data-estado]::before{content:"";width:1em;height:1em;flex:none}
+.mi-estado[data-estado="cargando"]::before{border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:mi-giro .7s linear infinite}
+.mi-estado[data-estado="listo"]::before{background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:mi-pop var(--mi-amplia) var(--mi-resorte)}
+.mi-estado[data-estado="error"]{animation:mi-shake .4s var(--mi-papel)}
+
+/* 29 errores pacientes */
+[data-mi="paciente"] .mi-error{color:var(--mi-err);font-size:.82em;min-height:1.2em;margin-top:4px}
+[data-mi="paciente"] [aria-invalid="true"],[data-mi="limpio"][aria-invalid="true"]{border-color:var(--mi-err)!important}
+.mi-valido{border-color:var(--mi-ok)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2316a34a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px}
+
+/* 30 atracción magnética */
+[data-mi="iman"]{touch-action:none;cursor:grab;transition:transform var(--mi-base) var(--mi-resorte-medio),box-shadow var(--mi-rapida),scale var(--mi-rapida) var(--mi-resorte)}
+[data-mi="iman"].mi-agarrado{cursor:grabbing;scale:1.05;box-shadow:var(--mi-sombra-alta);z-index:5;position:relative}
+[data-mi="iman"].mi-libre{transition:box-shadow var(--mi-rapida),scale var(--mi-rapida)}
+[data-mi-destino]{transition:outline-color var(--mi-rapida),background-color var(--mi-rapida)}
+[data-mi-destino].mi-cerca{outline:2px dashed var(--mi-acc);outline-offset:4px;background-color:color-mix(in srgb,var(--mi-acc) 8%,transparent)}
+
+/* 32 adelante y atrás */
+.mi-pasos{display:grid;overflow:hidden}
+.mi-pasos>*{grid-area:1/1}
+
+/* 33 sacudir para encontrar el cursor */
+.mi-cursor{position:fixed;z-index:80;left:0;top:0;width:28px;height:28px;pointer-events:none;transform-origin:2px 2px;transition:scale var(--mi-base) var(--mi-resorte),opacity var(--mi-rapida);opacity:0;scale:1}
+.mi-cursor.on{opacity:1;scale:3.2}
+
+/* 34 esquinas mágicas: el botón toca el borde; el borde frena al mouse */
+.mi-esquina{position:fixed;right:0;bottom:0;margin:0;border-radius:18px 0 0 0;padding:16px 22px calc(16px + env(safe-area-inset-bottom)) 22px}
+
+/* 35 de borroso a nítido */
+.mi-nitido{background-size:cover;background-position:center;overflow:hidden;clip-path:inset(0 round var(--mi-nitido-r,12px))}
+.mi-nitido>img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity var(--mi-amplia) var(--mi-luz),filter var(--mi-amplia) var(--mi-luz)}
+.mi-nitido.mi-cargando{filter:blur(14px);transform:scale(1.04)}
+.mi-nitido{transition:filter var(--mi-amplia) var(--mi-luz),transform var(--mi-amplia) var(--mi-luz)}
+.mi-nitido.mi-cargando>img{opacity:0}
+
+/* 36 alineación óptica (triángulos de play, flechas) */
+.mi-optico{translate:var(--mi-optico-x,8%) var(--mi-optico-y,0)}
+
+/* 37 titulares equilibrados y párrafos sin palabra sola */
+:where(h1,h2,h3,h4,.mi-balance){text-wrap:balance}
+:where(p,li,.mi-pretty){text-wrap:pretty}
+
+/* 38 sombras suaves en lugar de bordes */
+.mi-suave{border:0!important;box-shadow:0 0 0 1px rgb(0 0 0/.04),0 1px 2px rgb(0 0 0/.05),0 6px 16px rgb(0 0 0/.07)}
+:root[data-theme="dark"] .mi-suave,.mi-dark .mi-suave{box-shadow:0 0 0 1px rgb(255 255 255/.07),0 6px 18px rgb(0 0 0/.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mi-suave{box-shadow:0 0 0 1px rgb(255 255 255/.07),0 6px 18px rgb(0 0 0/.5)}}
+
+/* 39 desvanecer el borde de una lista con más contenido */
+[data-mi="borde"]{--mi-fade:42px}
+[data-mi="borde"].mi-mas-abajo{-webkit-mask-image:linear-gradient(#000 calc(100% - var(--mi-fade)),transparent);mask-image:linear-gradient(#000 calc(100% - var(--mi-fade)),transparent)}
+[data-mi="borde"].mi-mas-arriba{-webkit-mask-image:linear-gradient(transparent,#000 var(--mi-fade));mask-image:linear-gradient(transparent,#000 var(--mi-fade))}
+[data-mi="borde"].mi-mas-arriba.mi-mas-abajo{-webkit-mask-image:linear-gradient(transparent,#000 var(--mi-fade),#000 calc(100% - var(--mi-fade)),transparent);mask-image:linear-gradient(transparent,#000 var(--mi-fade),#000 calc(100% - var(--mi-fade)),transparent)}
+
+/* 40 agrupar con espacio: etiqueta pegada a su campo, más aire entre grupos */
+.mi-grupo{display:grid;gap:6px;margin-bottom:22px}
+.mi-grupo>label{font-size:.85em;font-weight:600}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--mi-hold:2s;--mi-paso:0ms}
+  .mi-pulse,.mi-pop,.mi-shake,.mi-check.is-done svg{animation:none}
+  [data-mi="stagger"]>*{transform:none;filter:none}
+  .mi-swap>*,.mi-avatars>*,[data-mi="sort"]>*,[data-mi="tabs"]>.mi-ind,.mi-toasts>li,dialog.mi-focus,.mi-stage,.mi-expand-capa,[data-mi="origin"]{transition-duration:1ms!important}
+  .mi-check circle{animation:none}
+  .mi-press:active{transform:none}
+  .mi-nitido.mi-cargando{transform:none}
+}

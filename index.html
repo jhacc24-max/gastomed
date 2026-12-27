@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" translate="no" class="notranslate">
+<html lang="es" translate="no" class="notranslate mi-dark">
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
@@ -689,6 +689,17 @@ window.__chartGuard = function(fn, canvasId) {
 </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=Merienda:wght@700&family=Rampart+One&family=Rancho&display=swap" rel="stylesheet">
+<!-- Micro-interacciones (jhacc24-max/micro-interacciones, MIT): copia local, sin CDN.
+     Va antes del CSS de la app para que las reglas de la app manden. -->
+<link rel="stylesheet" href="vendor/micro.css">
+<script src="vendor/micro.js" nonce="hv6JMYJSASaXChliLedhOFd-4uTyqQn2AQtkcDdj6V8" defer></script>
+<style>
+/* Puente de tokens: la biblioteca lee --color-*; aquí apuntan a la paleta de GastoMed (app solo oscura → .mi-dark en <html>) */
+:root{--color-primary:var(--accent);--color-success:var(--accent3);--color-error:var(--danger);--color-text:var(--text);--color-surface:var(--bg3);--color-border:var(--border2)}
+/* 16 Pila de avisos: centrada sobre la barra inferior (la biblioteca la pone abajo a la derecha) */
+.mi-toasts{left:50%;right:auto;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 28px));z-index:1000}
+.mi-toasts>li{font-size:var(--fs-sm);font-weight:500}
+</style>
 <style>
 :root{
   --bg:#060c18;--bg2:#0c1622;--bg3:#111e30;--bg4:#172840;
