@@ -902,7 +902,7 @@ textarea.fc{resize:vertical;min-height:64px}
   80%{transform:translateX(3px)}
 }
 /* ── Undo Toast ── */
-#undo-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);border-radius:99px /* 03: botón píldora + 10px de relleno = píldora */;padding:10px 18px;display:flex;align-items:center;gap:12px;font-size:var(--fs-sm);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:9000;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
+#undo-toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);border-radius:calc(14px + 10px) /* 03: botón píldora (~14px de radio) + 10px de relleno; en una línea queda píldora */;padding:10px 18px;display:flex;align-items:center;gap:12px;font-size:var(--fs-sm);color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:9000;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap}
 #undo-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:all}
 #undo-toast button{background:rgba(91,159,232,.2);border:1px solid rgba(91,159,232,.4);color:#93c5fd;font-size:var(--fs-sm);font-weight:700;padding:4px 12px;border-radius:99px;cursor:pointer;white-space:nowrap}
 /* ── Onboarding Modal ── */
@@ -1987,7 +1987,7 @@ textarea.fc{resize:vertical;min-height:64px}
 
 /* ── METAS TABS ── */
 .metas-tabs{display:flex;background:var(--bg3);border-radius:var(--rs);padding:3px;margin-bottom:13px;gap:3px;}
-.metas-tab{flex:1;padding:8px 4px;border:none;background:none;color:var(--text2);font-family:var(--font);font-size:var(--fs-sm);font-weight:500;cursor:pointer;border-radius:calc(var(--rs) - 3px) /* 03: .metas-tabs 12px − 3px */;transition:all .15s;text-align:center;}
+.metas-tab{flex:1;padding:8px 4px;border:none;background:none;color:var(--text2);font-family:var(--font);font-size:var(--fs-sm);font-weight:500;cursor:pointer;border-radius:calc(var(--rs) - 3px) /* 03: .metas-tabs usa --rs; menos su relleno 3px */;transition:all .15s;text-align:center;}
 .metas-tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
 
 /* ── PRE-INCOME ALERT ── */
