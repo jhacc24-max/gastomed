@@ -699,6 +699,8 @@ window.__chartGuard = function(fn, canvasId) {
 /* 16 Pila de avisos: centrada sobre la barra inferior (la biblioteca la pone abajo a la derecha) */
 .mi-toasts{left:50%;right:auto;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 28px));z-index:1000}
 .mi-toasts>li{font-size:var(--fs-sm);font-weight:500}
+/* 25 Ayudas: por encima de la cabecera (100), modales (500-900) y avisos */
+.mi-tip{z-index:10000}
 /* 04 Números tabulares en montos, KPIs, porcentajes y campos numéricos (las cifras no bailan al cambiar) */
 :is(.sv,.li-r,.cm-pay-amt,.cm-util-pct,.cm-vis-val,.fv-bar-val,.q5-cmp-val,.q5-delta-val,.q5-hbar-pct-txt,.q5-hbar-val,.q5-kpi-val,.q5-pill-val,.q5-prog-pct,.q5-row-val,.rsc-card-amt,.sim-bar-val,.snum,#dash-balance-badge,input[type=number]){font-variant-numeric:tabular-nums}
 </style>
