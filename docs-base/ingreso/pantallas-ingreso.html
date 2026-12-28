@@ -19,7 +19,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;font-weight:800;lette
 .lede{color:var(--pg-fg2);max-width:66ch;margin:8px 0 0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--pg-focus);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-surface);border:1px solid var(--pg-border);border-radius:18px;padding:12px}
-.bar .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--pg-fg2);font-weight:700;margin-right:4px}
+.bar .lbl{font-size:11.5px;color:var(--pg-fg2);font-weight:700;margin-right:4px}
 .sw{border:1px solid var(--pg-border);background:var(--pg-surface);color:var(--pg-fg);border-radius:999px;padding:4px 11px 4px 4px;display:flex;align-items:center;gap:7px;font:600 12.5px var(--f-body);cursor:pointer;transition:transform 150ms,background 150ms,border-color 150ms}
 .sw:active{transform:scale(.95)}
 .sw i{width:22px;height:22px;border-radius:50%;display:block}
@@ -110,9 +110,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pg-focus);outli
 @keyframes go{to{left:calc(100% - 12px)}}
 @keyframes pinpop{0%{transform:scale(.3) translateY(6px)}100%{transform:none}}
 /* F7 · letras en ola y separación */
-.v7 .tl{gap:0;letter-spacing:.14em;font-size:12.5px}
+.v7 .tl{gap:0;letter-spacing:.02em;font-size:12.5px}
 .v7 .tl span{display:inline-block;animation:lw .9s ease-in-out infinite;animation-delay:calc(var(--i)*55ms)}
-.v7 .tk{letter-spacing:.1em;font-size:12.5px}
+.v7 .tk{letter-spacing:.02em;font-size:12.5px}
 .v7 .btn.ok .tk{animation:spread 650ms var(--std) 150ms forwards}
 @keyframes lw{30%{transform:translateY(-5px)}60%{transform:none}}
 @keyframes spread{to{letter-spacing:.7em;opacity:0}}
@@ -244,7 +244,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--pg-focus);outli
 @keyframes mqR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .v7 .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--t950) 58%)}
 .v7 .brand{margin-top:auto;margin-bottom:12px}
-.v7 .brand h3{font:400 44px/1 var(--f-poster);letter-spacing:.12em}
+.v7 .brand h3{font:400 44px/1 var(--f-poster);letter-spacing:.02em}
 .v7 .field input{border-width:0 0 1.5px;border-radius:0;padding-left:2px}
 .v7 .field span{left:3px}
 .v7 .field input:focus{box-shadow:none;border-color:#fff}
@@ -275,7 +275,7 @@ const V=[
  {id:4,cls:"v4",code:"F4",name:"Mosaico",app:"StockZap",tipo:"Inventario, tiendas, catálogos",pal:"marino",fx:"tiles-cascade",dur:900,desc:"Mosaico de baldosas que respiran, como productos en un estante. Al ingresar, baldosas en diagonal cubren la pantalla."},
  {id:5,cls:"v5",code:"F5",name:"Pulso radial",app:"Pulso",tipo:"Fitness, salud, bienestar",pal:"rojo",fx:"ring-burst",dur:1050,desc:"Anillos que laten alrededor del logo con un electrocardiograma. Al ingresar, los anillos estallan y el círculo central llena todo."},
  {id:6,cls:"v6",code:"F6",name:"Ruta diagonal",app:"Ruta",tipo:"Logística, transporte, envíos",pal:"naranja",fx:"split-doors",dur:1000,desc:"Fondo partido en diagonal con una ruta animada. Al ingresar, las dos mitades se abren como puertas."},
- {id:7,cls:"v7",code:"F7",name:"Tipografía gigante",app:"IRIS",tipo:"Moda, marcas, eventos",pal:"rosa",fx:"letter-zoom",dur:1050,desc:"Letras enormes que se desplazan en el fondo. Al ingresar, la letra I crece hasta que su color llena la pantalla."}
+ {id:7,cls:"v7",code:"F7",name:"Tipografía gigante",app:"Iris",tipo:"Moda, marcas, eventos",pal:"rosa",fx:"letter-zoom",dur:1050,desc:"Letras enormes que se desplazan en el fondo. Al ingresar, la letra I crece hasta que su color llena la pantalla."}
 ];
 const ic={
  cube:'<path d="M12 2l9 5v10l-9 5-9-5V7z" fill="currentColor" opacity=".25"/><path d="M12 2l9 5-9 5-9-5zM12 12v10" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/>',
@@ -311,7 +311,7 @@ const BG={
  4:()=>{const cs=['--t100','--t200','--t300','--t500','--t800','--t200','--t100','--t400'];const ics=['box','','qr','','tag','','','box','','','tag','','qr','','','','box','','',''];let t='';for(let i=0;i<20;i++){const c=cs[(i*7+3)%cs.length];t+=`<i style="background:var(${c});--d:${-(i%5)*0.35-(Math.floor(i/5))*0.5}s">${ics[i]?svg(ics[i],18):''}</i>`}let g='';for(let r=0;r<12;r++)for(let c=0;c<6;c++)g+=`<i style="--d:${(r+c)*28};--c:var(${(r+c)%2?'--t800':'--t900'})"></i>`;return `<div class="tiles">${t}</div><div class="fxgrid">${g}</div>`},
  5:()=>`<svg class="ekg" viewBox="0 0 260 50" preserveAspectRatio="none"><path d="M0 25h80l8-14 10 30 10-34 9 18h143" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><div class="rings">${[[100,.32,0],[150,.22,-.4],[200,.14,-.8],[255,.08,-1.2]].map(r=>`<i style="--s:${r[0]}px;--a:${r[1]};--d:${r[2]}s"></i>`).join('')}</div><div class="core">${svg('heart',30)}</div><div class="sheet"></div><div class="burst"></div>`,
  6:()=>`<div class="door dA"><svg class="route" viewBox="0 0 260 556" preserveAspectRatio="none"><path id="rt6" d="M28 300 C 80 270, 110 230, 150 215 S 220 160, 236 110" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="4 7" fill="none"/><circle cx="28" cy="300" r="5" fill="#fff"/><circle cx="236" cy="110" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle r="6" fill="var(--t300)"><animateMotion dur="4.5s" repeatCount="indefinite" rotate="auto"><mpath href="#rt6"/></animateMotion></circle></svg></div><div class="door dB"></div>`,
- 7:()=>`<div class="mq"><div class="row o">IRIS IRIS IRIS IRIS IRIS IRIS</div><div class="row f">IRIS IRIS IRIS IRIS IRIS IRIS</div><div class="row o o2">IRIS IRIS IRIS IRIS IRIS IRIS</div></div><div class="shade"></div><div class="zoom"><span>I</span></div>`
+ 7:()=>`<div class="mq"><div class="row o">Iris Iris Iris Iris Iris Iris</div><div class="row f">Iris Iris Iris Iris Iris Iris</div><div class="row o o2">Iris Iris Iris Iris Iris Iris</div></div><div class="shade"></div><div class="zoom"><span>I</span></div>`
 };
 const LOGIN={
  1:v=>`<div class="brand" style="color:#fff">${svg('cube',38)}</div><div class="form-wrap" style="margin-top:auto;display:flex;flex-direction:column"><h3 class="title">Bienvenido a Nova</h3><p class="sub">Publica proyectos mientras duermes.</p>${formHtml(v)}</div>`,
@@ -320,7 +320,7 @@ const LOGIN={
  4:v=>`<div class="brand"><div class="badge"><span class="logo">${svg('bolt',24)}</span><h3>StockZap</h3><p>Inventario con QR, desde tu celular.</p></div></div>${formHtml(v)}`,
  5:v=>`<div class="brand"><h3>Pulso</h3><p>Entrena, mide y mejora cada día.</p></div>${formHtml(v)}`,
  6:v=>`<div class="brand"><span class="logo">${svg('pin',24)}</span><h3>Ruta</h3><p>Tus envíos, en tiempo real.</p></div>${formHtml(v)}`,
- 7:v=>`<div class="brand"><h3>IRIS</h3><p>Nueva colección otoño</p></div>${formHtml(v)}`
+ 7:v=>`<div class="brand"><h3>Iris</h3><p>Nueva colección otoño</p></div>${formHtml(v)}`
 };
 const lock=(o)=>`<svg width="16" height="16" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path class="sh" d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>`;
 const BTN={
@@ -330,7 +330,7 @@ const BTN={
  4:()=>`<span class="tl"><span class="bc"><i></i></span></span><span class="tk"><i></i>Acceso concedido</span>`,
  5:()=>`<span class="tl"><svg class="ekgb" viewBox="0 0 200 30" preserveAspectRatio="none" width="100%" height="30"><path d="M0 15h70l6-10 8 20 8-24 7 14h101" stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg></span><span class="tk">${svg('heart',18)}¡Vamos!</span>`,
  6:()=>`<span class="tl"><span class="rt"><i class="dash"></i><i class="pin"></i><i class="dot"></i></span></span><span class="tk">${svg('pin',18)}En camino</span>`,
- 7:()=>`<span class="tl">${[...'INGRESANDO'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</span><span class="tk">BIENVENIDA</span>`
+ 7:()=>`<span class="tl">${[...'Ingresando'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</span><span class="tk">Bienvenida</span>`
 };
 const grid=document.getElementById('grid');
 V.forEach(v=>{const t=document.createElement('article');t.className='tile';

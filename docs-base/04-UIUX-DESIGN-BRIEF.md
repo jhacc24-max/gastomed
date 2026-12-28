@@ -1,6 +1,6 @@
 ---
 documento: UI/UX Design Brief + Design System
-version_base: 1.0
+version_base: 1.1
 app: "{{NOMBRE_APP}}"
 ultima_actualizacion: "{{AAAA-MM-DD}}"
 ---
@@ -63,6 +63,8 @@ Definidos como variables CSS en `/src/styles/tokens.css`.
 ```
 
 ## 3. Tipografía
+
+Todos los textos van en tipo oración: sin MAYÚSCULAS sostenidas ni etiquetas con letras espaciadas, también en las plantillas de ingreso (regla t4 de la skill reglas-pantalla). Un logotipo puede ir como lo dibujó la marca.
 
 | Rol | Fuente | Tamaño / interlineado | Peso |
 |---|---|---|---|
@@ -194,7 +196,7 @@ Para la pantalla de ingreso de cada app. Hay **7 variantes**; se elige una por a
 | F4 · Mosaico | Aparece un código de barras y una línea roja de escáner lo recorre de lado a lado (`btn-scan`) | Destello verde alrededor del botón y "Acceso concedido" con un punto verde |
 | F5 · Pulso | Un electrocardiograma se dibuja a lo ancho del botón mientras el botón late (`btn-heartbeat`) | Un corazón late dos veces junto a "¡Vamos!" |
 | F6 · Ruta | Un punto viaja por una ruta punteada desde la izquierda hasta el destino de la derecha (`btn-route`) | Un pin cae en su lugar junto a "En camino" |
-| F7 · Tipografía | Las letras de "INGRESANDO" suben y bajan en ola (`btn-letter-wave`) | "BIENVENIDA" separa sus letras hasta desvanecerse, justo antes del `letter-zoom` |
+| F7 · Tipografía | Las letras de "Ingresando" suben y bajan en ola (`btn-letter-wave`) | "Bienvenida" separa sus letras hasta desvanecerse, justo antes del `letter-zoom` |
 
 **Regla general:** en cualquier pantalla nueva de cualquier app, la carga y la confirmación deben salir del concepto de esa pantalla o de esa app. El indicador giratorio con ✓ (`btn-loading` + `btn-success-morph`) queda solo como último recurso, cuando no hay un concepto claro.
 
