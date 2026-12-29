@@ -80,7 +80,7 @@ El acabado envuelve a cualquiera de los 12 tipos (Miniatura 3D se ve mejor sin a
 | **Neumorfismo** | Relieve del mismo color que el fondo; se hunde al seleccionar | Controles grandes (música, domótica). El fondo de la pantalla debe ser `--neu` |
 
 **Reglas de tipos y acabados:**
-1. **Un tipo de ícono por app** para el contenido. La barra de navegación, los botones pequeños y los campos de formulario usan **siempre Lineal** (el activo puede ir en Sólido).
+1. **Un tipo de ícono por app** para el contenido. La barra de navegación, los botones pequeños y los campos de formulario van **siempre a color** (Lineal a color, Duotono o Plano a color, el activo en Sólido) y entran en las 3 propuestas de íconos que se le dan al usuario para elegir.
 2. Los tipos 4–12 se usan en íconos de **contenido**: accesos rápidos, categorías, tarjetas, onboarding, estados vacíos y logros.
 3. Área táctil mínima de **44 px**, sea cual sea el tipo o el acabado.
 4. El ícono debe tener **contraste AA** con su fondo. Morfic y Neumorfismo son excepciones conocidas: compénsalas con color o tamaño.
