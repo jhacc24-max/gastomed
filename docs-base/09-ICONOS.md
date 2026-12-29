@@ -1,51 +1,61 @@
 ---
 documento: Íconos — tipos, librerías y set de la app
-version_base: 1.0
+version_base: 2.2
 app: "{{NOMBRE_APP}}"
-libreria_elegida: "{{lucide | tabler | iconoir | phosphor | heroicons | material | remix | bootstrap | emoji}}"
-tipo_de_icono: "{{1 Lineal | 2 Sólido | 3 Duotono | 4 Flat | 5 3D | 6 Degradado | 7 Cartón | 8 Isométrico | 9 Material | 10 Gradiente moderno | 11 Morfic | 12 Miniatura 3D}}"
-estilo_elegido: "{{ej.: phosphor-fill (dibujo) + phosphor-regular para la barra}}"
+libreria_elegida: "{{lucide | tabler | iconoir | phosphor | heroicons | material | remix | bootstrap | fluent | streamline | noto}}"
+tipo_de_icono: "{{1 Lineal … 14 3D con vida (ver §2)}}"
+estilo_elegido: "{{ej.: phosphor-duotone}}"
+modo_oscuro: "{{variante oscura del tipo (§2d)}}"
+plataformas: "{{web / PWA · Android · Windows}}"
+icono_app: "{{cómo es el ícono de la app}}"
+revisado_con_reglas: "{{pendiente}}"
 ultima_actualizacion: "{{AAAA-MM-DD}}"
 ---
 
 # 09 · Íconos
 
 > **Para qué sirve:** elegir **un** tipo de ícono para la app y armar su set antes de diseñar, para que todas las pantallas hablen el mismo idioma visual.
-> **Referencia:** `referencias/ref-05-estilos-iconos.png` (los tipos 1–11). Tipo 12: `referencias/ref-08-miniatura-3d.mp4`.
-> **Vista en vivo:** `iconos/selector-iconos.html` (página "Selector de íconos"). Muestra los 12 tipos de ícono dibujados con 8 librerías libres y una colección propia en 3D, y los mismos 96 conceptos para comparar. Ahí eliges tipo, librería, color, tamaño, acabado y animación, ves los íconos dentro de una app en claro y oscuro, y copias la lista, el código o el CSS.
+> **Referencia:** `referencias/ref-05-estilos-iconos.png` (estilos de la v1). Miniatura 3D: `referencias/ref-08-miniatura-3d.mp4`.
+> **Vista en vivo:** el artefacto "Selector de íconos · v2" o `selector/selector-iconos.html` del repo público **jhacc24-max/iconos** (las apps ya no guardan una copia). Muestra los 14 tipos con 11 librerías libres y la colección propia Miniatura 3D, con 145 conceptos (incluye autos y motos, botica, florería, restaurante, delivery y caja). Ahí eliges tipo, librería, color, tamaño, acabado y animación, pruebas cada tipo en fondo claro y oscuro, armas el ícono de la app y copias la lista y el código para web, Android y Windows.
+> **Para Claude:** el selector pesa 9 MB: **nunca se lee**, solo se abre en el navegador. Lo que vale es el §7 de este documento. Los archivos de los íconos (web, Android y Windows) se generan con `iconos.mjs` del repo iconos (skill iconos), no a mano.
 
 ---
 
 ## 1. Cómo se usa
 
-1. En **"1 · Tipo de ícono"** elige uno de los 12 tipos (cada tarjeta muestra la misma casa en ese estilo).
-2. En **"Librería del dibujo"** elige de qué librería sale el dibujo. Solo aparecen las compatibles con el tipo: las de línea para Lineal, las de relleno para Sólido y los tipos 4–11, y las de dos tonos para Duotono. La nota indica cuántos de los 96 conceptos tiene cada una.
-3. Ajusta tamaño, grosor (solo en Lucide, Tabler e Iconoir), color (una paleta o multicolor por categoría), **acabado** (ninguno, círculo, squircle, sólido o neumorfismo) y **animación al tocar** (17 animaciones o "Automática").
+1. En **"1 · Tipo de ícono"** elige uno de los 14 tipos (cada tarjeta muestra la misma casa en ese estilo) y, si tiene, su **variante**.
+2. En **"Librería del dibujo"** elige de qué librería sale el dibujo. Solo aparecen las compatibles con el tipo: las de línea para Lineal, las de relleno para Sólido y los tipos con relleno, las de línea para Neón y Línea luminosa, y las de dos tonos para Duotono. La nota indica cuántos de los 145 conceptos tiene cada una.
+3. Ajusta tamaño, grosor (Lucide, Tabler, Iconoir, Hugeicons y Solar Línea), color (una paleta o multicolor por categoría), **acabado** (ninguno, círculo, squircle, sólido o neumorfismo), **fondo de prueba** (claro u oscuro), **animación** (30 o "Automática") y **disparar con** (tocar, pasar el mouse o ambos).
 4. Toca los íconos que necesita tu app; quedan en **"Mi set"** y se ven en el celular de vista previa.
-5. Copia **"Lista para 09-ICONOS"** y pégala en el §7 de este documento. **"Código React"**, **"CSS del tipo"** e **"Instalación"** dan lo necesario para programar.
+5. Copia **"Lista para 09-ICONOS"** y pégala en el §7 de este documento. **"Código React"**, **"Android"** (VectorDrawable para Compose), **"Windows"** (XAML para WinUI), **"CSS del tipo"** (con su variante oscura) e **"Instalación"** dan lo necesario para programar en las tres plataformas.
+6. En **"3 · Ícono de la app"** elige concepto, dibujo y fondo, revisa las vistas (Android, Android temático, Windows, favicon, PWA y splash) y descarga el paquete .zip (§2e).
 
-## 2. Los 12 tipos de ícono
+## 2. Los 14 tipos de ícono (todos sin placa de fondo)
 
-| N.º | Tipo | Cómo se construye | Úsalo en… | Cuidado con |
-|---|---|---|---|---|
-| 1 | **Lineal (Outline)** | Solo contornos, de 1.5 a 2 px, color `--tone-800` | Casi todo: es el estándar de interfaz y siempre el de la barra de navegación | En fondos de color o a 16 px se pierde; usa 2 px |
-| 2 | **Sólido (Filled)** | Figura rellena de un color | Estados activos, botones, íconos pequeños | Si todo es sólido, la pantalla pesa |
-| 3 | **Duotono** | Dibujo más una capa del mismo color al 20 % | Accesos rápidos y estadísticas con personalidad | A menos de 20 px el segundo tono no se ve |
-| 4 | **Flat (plano a color)** | Ícono **multicolor**: cada parte con su color (techo, pared, puerta, ventana, piso), colores planos y sin volumen. Fuente: **Fluent Emoji Flat** (Microsoft, MIT) | Productividad, educación, apps multicategoría, categorías y accesos rápidos | Usa sus colores propios, no los de la paleta; combínalo con una interfaz neutra |
-| 5 | **Tridimensional (3D)** | Ícono **multicolor con volumen real**, luz y sombra, más una sombra suave en el piso. Fuente: **Fluent Emoji 3D** (Microsoft, MIT), en imagen .webp | Onboarding, logros, accesos destacados, apps de consumo | Es una imagen: no cambia de color y pesa más; máximo 6–8 por pantalla |
-| 6 | **Degradado (Gradient)** | El propio dibujo se rellena con un degradado de tres familias de color (por ejemplo, azul → violeta → rosa) | Apps modernas, IA, creatividad, redes | A menos de 24 px el degradado no se aprecia |
-| 7 | **Cartón** | Ícono **multicolor** con tono sepia, **textura de cartón** encima, bordes marcados en café, leve inclinación y sombra de papel. Fuente: Fluent Emoji Flat + tratamiento | Calzado y cuero, artesanía, comida casera, eco | En modo oscuro conviene oscurecer el cartón, no invertirlo |
-| 8 | **Isométrico 3D** | Ícono **multicolor** girado en perspectiva isométrica con **grosor real** (6–8 capas apiladas en profundidad), **sin base**; al pasar el dedo gira un poco. Fuente: **Fluent Emoji Color** | Logística, inventario, tecnología, onboarding | Solo en tamaños grandes (32 px o más); no en listas ni barras |
-| 9 | **Material Design** | Ícono **multicolor** plano (techo rojo, pared gris, puerta naranja…) con elevación suave y **sombra larga** diagonal que se desvanece. Fuente: **Flat Color Icons** (Icons8, MIT); los conceptos que no tiene salen de Fluent Emoji Flat | Apps Android, utilidades, dashboards | La sombra larga necesita espacio libre abajo a la derecha |
-| 10 | **Gradiente (estilo moderno)** | Degradado vibrante con brillo suave y un resplandor del mismo color debajo | IA, fintech, marcas jóvenes, íconos de la app | Llama mucho la atención: pocos por pantalla |
-| 11 | **Morfic (Morphic)** | Forma translúcida tipo "vidrio" con brillo interno, reflejo suave y resplandor de color | IA, bienestar, clima, apps premium | Contraste bajo: no para acciones críticas ni textos pequeños |
-| 12 | **Miniatura 3D** | **Objeto de juguete modelado en 3D** y renderizado: acabado **mate** (sin brillos de plástico), luz de estudio suave desde arriba a la izquierda, vista en 3/4 desde arriba (unos 30°), **sombra de contacto difusa** en el piso, **sin contenedor ni contorno** y colores **sobrios y realistas** (blanco, beige, gris, negro) con un solo acento por objeto. Fuente: **colección propia del kit** (`iconos/miniatura-3d/`, 100 imágenes .webp de 512 px) | Movilidad y delivery (elegir vehículo), accesos rápidos tipo "Casa · Trabajo", selectores de opción, onboarding, apps de servicios | Es una imagen: no cambia de color. Mínimo 40 px; siempre sobre fondo claro o blanco, nunca en barras ni listas densas |
+En la v2 se unieron los tipos que se veían casi iguales: ahora son **variantes** dentro de un mismo tipo, y se eligen en "Variante" debajo de las tarjetas.
 
-Los tipos **4, 5, 7, 8, 9 y 12 son multicolor**: cada parte del dibujo tiene su propio color, igual que en la imagen de referencia. Los tipos 1–3, 6, 10 y 11 usan un solo color (o un degradado) tomado de la paleta. Si a una fuente multicolor le falta un concepto (por ejemplo, el código QR), el selector usa el dibujo de la librería elegida.
+| N.º | Tipo | Variantes | Cómo se construye | Úsalo en… | Cuidado con |
+|---|---|---|---|---|---|
+| 1 | **Lineal** | — | Solo contornos de 1.5 a 2 px | Casi todo; en la barra de navegación, a color | A 16 px o sobre color usa 2 px |
+| 2 | **Sólido** | — | Figura rellena de un color | Activos, botones, íconos chicos | Todo sólido pesa |
+| 3 | **Duotono** | — | Dibujo + capa del mismo color al 20 % | Accesos y estadísticas | Bajo 20 px no se ve el segundo tono |
+| 4 | **Plano a color** | Plano · Sombra larga (antes 9 Material) · Cartón (antes 7) | Multicolor sin volumen (Fluent Emoji Flat; sombra larga con Flat Color Icons) | Categorías, accesos, educación, comida casera (cartón) | Usa sus propios colores, no los de la paleta |
+| 5 | **3D** | Volumen · Isométrico (antes 8) | Multicolor con volumen, luz y sombra (Fluent Emoji 3D); isométrico gira al pasar el dedo | Onboarding, logros, accesos destacados | Es imagen: máximo 6–8 por pantalla; isométrico desde 32 px |
+| 6 | **Degradado** | Suave · Brillante (antes 10) | El dibujo relleno de tres colores; brillante suma brillo y resplandor | IA, fintech, marcas jóvenes | Bajo 24 px no se aprecia; pocos por pantalla |
+| 7 | **Arcilla** · nuevo (reemplaza a Vidrio 3D) | — | El mismo glifo relleno con volumen suave tipo plastilina: capa de grosor abajo, cuerpo con degradado pastel de la paleta y brillo arriba. Sin forma ni placa detrás | Apps amigables, educación, bienestar, delivery, onboarding | Necesita 28 px o más; no en barras de navegación |
+| 8 | **Miniatura 3D** | — | Objetos de juguete modelados en 3D (colección propia, 147) | Selectores de opción, catálogos por rubro, delivery | Imagen: mínimo 40 px |
+| 9 | **Ilustrado** · nuevo (reemplaza a Placa de color) | — | Ícono ilustrado a color con contorno oscuro y detalles (**Streamline Plump Color**), sin fondo; 90 de 145 conceptos (los que faltan se ven en Plano a color) | Categorías, tarjetas, estados vacíos, onboarding, landing pages | Licencia **CC BY 4.0**: dar crédito a Streamline |
+| 10 | **Sticker** · nuevo | — | Ícono multicolor recortado con borde blanco, sombra y giro leve; se endereza al pasar el dedo | Estados vacíos, logros, onboarding, mensajes, marcas juveniles | Grande (40 px o más); pocos por pantalla |
+| 11 | **Neón** · nuevo | — | Solo el tubo de luz del ícono con su halo, **sin letrero ni fondo**; animación "Encender" | Bares y restaurantes de noche, gaming, promociones | Se luce más en modo oscuro; no para textos chicos |
+| 13 | **Línea luminosa** · nuevo | — | Glifo de línea con degradado de la paleta y un halo de luz suave, sin fondo | Fintech, IA, tecnología, landing pages | Se luce más en modo oscuro; no en textos chicos |
+| 14 | **3D con vida** · nuevo | — | El emoji 3D de Fluent entra cayendo y rebotando, y se mece al pasar el dedo | Accesos rápidos, logros, bienvenida (cuando Animado no tiene el concepto) | Con "reducir movimiento" queda quieto |
+| 12 | **Animado** · nuevo | — | Emoji animado con mucho detalle (**Noto Animated Emoji**, Google, Lottie) que se anima al aparecer y al tocar; 55 de los 145 conceptos (el resto se ve en 3D) | Reacciones, logros, éxito, carrito, bienvenida: lo que en Telegram son los emoji animados | Licencia **CC BY 4.0**: dar crédito a Google; pesa ~40 KB por ícono, usar pocos; con "reducir movimiento" queda quieto |
 
-También existen **Emoji** (cambia según el celular y no se puede colorear) y los **íconos animados (Lottie)**, útiles solo para éxito, carga larga u onboarding.
+Los tipos **4, 5, 8, 10 y 12 son multicolor** (traen sus colores). Los demás toman el color de la paleta o de la categoría.
 
-## 2c. Tipo 12 · Miniatura 3D en detalle
+**Sobre los íconos de Telegram:** sus stickers y emoji animados son propios de Telegram y no se pueden usar en otras apps. El tipo 12 da el mismo efecto (detalle, volumen y movimiento) con un set abierto, y el tipo 9 reproduce el estilo de sus íconos de ajustes. Para animaciones a medida existe Rive (motor abierto, MIT) y archivos Lottie propios.
+
+## 2c. Tipo 8 · Miniatura 3D en detalle
 
 Referencia: `referencias/ref-08-miniatura-3d.mp4` (los vehículos Ride, Bajaji y Boda; los accesos Home, Work y Gym; los avatares de "My drivers").
 
@@ -59,32 +69,67 @@ Referencia: `referencias/ref-08-miniatura-3d.mp4` (los vehículos Ride, Bajaji y
 | Luz | Una luz principal suave desde arriba a la izquierda, relleno cálido tenue desde la derecha y luz ambiente de estudio |
 | Sombra | Sombra de contacto difusa debajo del objeto, ya incluida en la imagen |
 | Color | Base sobria (blanco roto, beige, gris, negro) + **un acento** (rojo, verde, azul, amarillo) solo donde da significado |
-| Fondo | Transparente; se usa sobre blanco o superficies claras |
+| Fondo | Transparente; en claro va directo, en oscuro con la luz suave detrás (§2d) |
 | Tamaño | 40–64 px en la interfaz (44 px base); la imagen mide 512 × 512 px |
 
-**Archivos:** `iconos/miniatura-3d/<id>.webp`, con el mismo id que el concepto del selector (`home.webp`, `cart.webp`…). Extras del video: `car.webp` (auto), `mototaxi.webp`, `moto.webp` y `briefcase.webp` (maletín).
+**Archivos:** `miniatura-3d/<id>.webp` del repo iconos, con el mismo id que el concepto del selector (`home.webp`, `cart.webp`…). Extras del video: `car.webp` (auto), `mototaxi.webp`, `moto.webp` y `briefcase.webp` (maletín). **Rubros (v2, 47 nuevos):** llave, herramientas, aceite, llanta, motor, velocímetro, combustible, timón, casco · consulta, inyección, botiquín, termómetro, curita, receta, bebé · flor, tulipán, maceta, tijeras, moño · café, cocina, pizza, sándwich, huevo, pan, sopa, helado, torta, vino, jugo, carta, atención · delivery, bicicleta, mapa, navegar, tiempo, entregado, balanza, carretilla, calculadora, efectivo, descuento, imprimir, montacargas.
 
-**Crear un ícono nuevo** (por ejemplo, una zapatilla para StockZap): en `iconos/miniatura-3d/generador/` está el modelado de los 100 íconos (`modelos.js`, con three.js) y la página que los renderiza (`render.html`). Se le pide a Claude: *"Agrega al generador de Miniatura 3D un modelo de {{objeto}} siguiendo la receta del §2c de 09-ICONOS y renderízalo"*. El modelo usa los mismos materiales, cámara y luz, así que queda igual al resto.
+**Crear un ícono nuevo** (por ejemplo, una zapatilla para StockZap): en `miniatura-3d/generador/` del repo iconos está el modelado de los 147 íconos (`modelos.js`, con three.js) y la página que los renderiza (`render.html`). Se le pide a Claude: *"Agrega al generador de Miniatura 3D un modelo de {{objeto}} siguiendo la receta del §2c de 09-ICONOS y renderízalo"*. El modelo usa los mismos materiales, cámara y luz, así que queda igual al resto.
 
 **Uso en la interfaz:** como en el video, brillan en **selectores de opción** (tarjetas con el objeto grande, nombre y dato debajo, y una barra que marca la opción activa) y en **chips de acceso rápido** (objeto pequeño + texto). Animaciones sugeridas al tocar: `icon-lift` (Elevar) o `icon-jelly` (Gelatina).
 
+## 2d. Modo oscuro (todas las apps)
+
+Toda app tiene modo claro y oscuro, así que cada tipo trae su variante oscura. El selector la muestra con **"Fondo de prueba: Oscuro"** y el **"CSS del tipo"** la incluye dentro de `@media (prefers-color-scheme:dark)`.
+
+| Tipo | En modo oscuro |
+|---|---|
+| 1 Lineal · 2 Sólido | Color de la escala clara (`--tone-200`), no el 800 |
+| 3 Duotono | Trazo en `--tone-300`; la capa al 20 % se mantiene |
+| 4 Plano a color (y sombra larga) | Conservan sus colores; superficie oscura con algo de luz (no negro puro). Material: sombra larga negra al 42 % |
+| 5 3D (volumen e isométrico) | Sombra negra al 55–60 % y un borde de luz de 1 px para que el volumen no se pierda; lados del isométrico más oscuros |
+| 6 Degradado (suave y brillante) | Degradado un poco más brillante y el resplandor más fuerte (se ve mejor que en claro) |
+| 4 Plano · variante Cartón | Se oscurece el cartón (brillo 0.84), no se invierte; sombra negra |
+| 7 Arcilla | Degradado un tono más oscuro y sombra negra |
+| 8 Miniatura 3D | Luz de estudio suave detrás (círculo blanco al 18 %) y borde de luz; la sombra de contacto ya viene en la imagen |
+| 9 Ilustrado | Sin cambios: trae sus colores |
+| 10 Sticker | El borde blanco se mantiene (es el sticker); sombra negra |
+| 11 Neón | Núcleo casi blanco y halo con el tono 300 |
+| 13 Línea luminosa | Halo más fuerte |
+| 14 3D con vida | Igual que 5 3D: borde de luz y sombra negra |
+| 12 Animado | Sin cambios: el emoji trae sus colores |
+| Acabados | Círculo y squircle con `--tone-900`; sólido con `--tone-400` e ícono oscuro; neumorfismo con su par oscuro (#22252C) |
+
+## 2e. Ícono de la app (Android, Windows, web y PWA)
+
+Se arma en la sección **"3 · Ícono de la app"** del selector, con el mismo dibujo y la paleta de la app, y se descarga como .zip:
+
+| Plataforma | Piezas | Reglas |
+|---|---|---|
+| Android | Adaptable 108 dp: fondo, dibujo y **capa monocroma** (Android 13, ícono temático); `mipmap-anydpi-v26/ic_launcher.xml`; clásico y redondo 48 dp de mdpi a xxxhdpi; Play Store 512 | El dibujo dentro de la zona segura de 66 dp (el celular recorta con círculo, squircle o gota) |
+| Windows | `app.ico` con 16, 24, 32, 48, 64 y 256 px; logos MSIX 44, 71, 150, 310, 310×150 y 50 (×1 y ×2) | Placa con esquinas suaves para que se vea en tema claro y oscuro. Tauri: `src-tauri/icons/` |
+| Web | `favicon.ico` (16, 32, 48) y `favicon.svg`; `apple-touch-icon` 180 sin transparencia; `theme-color` para claro y oscuro | A 16 px el dibujo va más grande (78 %) para que se lea |
+| PWA | `icon-192/512` (any) y `maskable-192/512` | En maskable el dibujo va dentro del 80 % central |
+
+Alternativas por línea de comandos, desde un PNG de 1024 px: `npx @capacitor/assets generate` (Android e iOS), `npx tauri icon` (Windows con Tauri) y `npx @vite-pwa/assets-generator` (PWA).
+
 ## 2b. Acabados (contenedor)
 
-El acabado envuelve a cualquiera de los 12 tipos (Miniatura 3D se ve mejor sin acabado). En el selector está en "Acabado (contenedor)".
+El acabado es solo para el menú y la barra (regla: fuera del menú el ícono va sin fondo). En el selector está en "Acabado (contenedor)".
 
 | Acabado | Cómo se ve | Úsalo en… |
 |---|---|---|
 | **Ninguno** | El ícono solo | Listas, barras, botones, texto |
-| **Círculo / Squircle** | Fondo suave `--tone-100` | Accesos rápidos, tarjetas, categorías |
-| **Sólido** | Fondo `--tone-800` con ícono blanco | La acción principal |
+| **Círculo / Squircle** | Fondo suave `--tone-100` | Menú y accesos rápidos del menú |
+| **Sólido** | Fondo `--tone-800` con ícono blanco | La acción principal del menú o la barra |
 | **Neumorfismo** | Relieve del mismo color que el fondo; se hunde al seleccionar | Controles grandes (música, domótica). El fondo de la pantalla debe ser `--neu` |
 
 **Reglas de tipos y acabados:**
 1. **Un tipo de ícono por app** para el contenido. La barra de navegación, los botones pequeños y los campos de formulario van **siempre a color** (Lineal a color, Duotono o Plano a color, el activo en Sólido) y entran en las 3 propuestas de íconos que se le dan al usuario para elegir.
-2. Los tipos 4–12 se usan en íconos de **contenido**: accesos rápidos, categorías, tarjetas, onboarding, estados vacíos y logros.
+2. Los tipos 4–14 se usan en íconos de **contenido** (regla del usuario: un ícono se ve solo, sin placa ni forma detrás; la única excepción es el menú): accesos rápidos, categorías, tarjetas, onboarding, estados vacíos y logros.
 3. Área táctil mínima de **44 px**, sea cual sea el tipo o el acabado.
-4. El ícono debe tener **contraste AA** con su fondo. Morfic y Neumorfismo son excepciones conocidas: compénsalas con color o tamaño.
-5. El código de cada tipo y acabado, con los colores elegidos, sale del botón **"CSS del tipo"**. Los tipos 4–11 usan el SVG de la librería como **máscara**; en React Native se hacen con `react-native-svg` (`<Mask>` y `<LinearGradient>`).
+4. El ícono debe tener **contraste AA** con su fondo. Neón y Línea luminosa son excepciones conocidas: compénsalas con color o tamaño.
+5. El código de cada tipo y acabado, con los colores elegidos y su variante oscura, sale del botón **"CSS del tipo"**. Los tipos 6, 7, 11 y 13 usan el SVG de la librería como **máscara**; 4, 5, 9, 10 y 14 son imágenes de color; el 12 usa Lottie (`lottie-react`, `lottie-react-native`, `lottie-compose` en Android, `lottie-web` en PWA o Tauri); en React Native se hacen con `react-native-svg` (`<Mask>` y `<LinearGradient>`); en Android (Compose) con `Brush` y `BlendMode.SrcAtop` sobre el ícono, y en Windows con un `LinearGradientBrush` en el `Fill` del `Path`.
 
 ## 3. Librerías disponibles (todas libres para uso comercial)
 
@@ -100,8 +145,15 @@ El acabado envuelve a cualquiera de los 12 tipos (Miniatura 3D se ve mejor sin a
 | **Bootstrap** | Línea, Relleno | 2 000+ | MIT | No | `react-bootstrap-icons` | SVG + `react-native-svg` | Estilo clásico de web, con marcas. |
 | **Fluent Emoji** (Flat, Color, 3D) | Tipos 4, 5, 7 y 8 (multicolor) | 3 100+ | MIT (Microsoft) | No | `@iconify/react` + `@iconify-json/fluent-emoji-flat` / `fluent-emoji`; 3D: `@lobehub/fluent-emoji-3d` | SVG con `react-native-svg`; 3D como imagen | Cada parte con su color. 89 de 96 conceptos (no tiene menú, cuadrícula, "más", QR, código de barras, gráfico circular ni tabla). |
 | **Flat Color Icons** | Tipo 9 (multicolor) | 330+ | MIT (Icons8) | No | `@iconify/react` + `@iconify-json/flat-color-icons` | SVG con `react-native-svg` | Estilo material de colores planos. 68 de 96 conceptos. |
-| **Miniatura 3D** (colección propia) | Tipo 12 | 100 (96 conceptos + auto, mototaxi, moto y maletín) | Del kit | No | `<img src="/iconos/home.webp">` | `<Image source={require(...)} />` | Modelos 3D propios; si falta uno, se crea con el generador (§2c). |
+| **Fluent System** (Microsoft) | Línea, Relleno | 1 800+ (en 2 pesos) | MIT | No | `@fluentui/react-icons` | SVG + `react-native-svg` | **Es el estilo nativo de Windows 11.** 130 de 145 conceptos. Sin logos de marcas. Repo activo (dic 2026). |
+| **Hugeicons** (set gratis) | Línea redondeada | 4 600+ gratis | MIT | Sí | `@hugeicons/react` + `@hugeicons/core-free-icons` | `@hugeicons/react-native` | Trazo suave y moderno; 144 de 145 conceptos. Trae WhatsApp. La versión Pro es de pago: usar solo la gratis. |
+| **Solar** | Línea, Relleno, Duotono | 1 200+ por estilo | **CC BY 4.0** (dar crédito) | Sí (línea) | `@iconify/react` + `@iconify-json/solar` | SVG + `react-native-svg` | Duotono muy bonito para accesos y estadísticas; 130 de 145. Poner el crédito al autor en la app. |
+| **Miniatura 3D** (colección propia) | Tipo 12 | 147 (96 conceptos + 4 del video + 47 de rubros) | Del kit | No | `<img src="/iconos/home.webp">` | `<Image source={require(...)} />` | Modelos 3D propios; si falta uno, se crea con el generador (§2c). |
 | **Emoji** | Nativo | 3 700+ | Unicode | — | — | — | Se ve distinto en cada sistema operativo. |
+
+**Android y Windows nativos (todas las librerías):** el botón **"Android"** exporta un VectorDrawable por ícono (`res/drawable/ic_*.xml`, con `android:tint` para claro y oscuro) y el botón **"Windows"** un `Path` de XAML con `ThemeResource`. Así no se depende de que la librería tenga paquete para Compose o WinUI. Material también existe como `androidx.compose.material:material-icons-extended`.
+
+**Para revisar antes de cada proyecto:** MingCute (Apache 2.0, línea y relleno redondeados) y librerías animadas abiertas como lucide-animated (`pqoqubbw/icons`, MIT) y AnimateIcons (MIT): sirven de idea para animaciones por partes. Estado revisado en GitHub el 25-dic-2026: Lucide, Tabler, Fluent, Iconoir, Hugeicons e Iconify con cambios en diciembre; Heroicons (mayo) y Remix (abril) más quietos; Phosphor core con su último cambio en enero.
 
 ## 4. Recomendación por tipo de app
 
@@ -114,7 +166,12 @@ El acabado envuelve a cualquiera de los 12 tipos (Miniatura 3D se ve mejor sin a
 | Logística | Tabler Línea | Más variedad de transporte, rutas y mapas |
 | Moda y marcas | Iconoir Línea a 1.5 px | Fino y editorial |
 | IA y productividad | Lucide Línea | Neutro, moderno y muy completo |
-| Apps con WhatsApp | Phosphor, Tabler o Remix | Traen el logo oficial de WhatsApp (Lucide, Heroicons y Material no) |
+| Apps con WhatsApp | Phosphor, Tabler, Remix o Hugeicons | Traen el logo oficial de WhatsApp (Lucide, Heroicons, Material, Fluent y Solar no) |
+| Repuestos de autos y motos | Phosphor Regular/Relleno o Miniatura 3D en el catálogo | Phosphor tiene llanta, motor, velocímetro, timón, combustible y moto; Miniatura 3D para elegir categoría |
+| Botica | Phosphor Regular o Material Redondeado | Receta, botiquín, termómetro, inyección y curita en las dos |
+| Florería | Phosphor Duotono o Solar Duotono | Flor, tulipán y maceta con dos tonos se ven delicados |
+| Restaurante y desayunos | Phosphor Relleno, Tabler o Miniatura 3D en el menú | Café, huevo, pan, sopa, pizza y helado; Miniatura 3D para la carta |
+| Apps para Windows | Fluent System | Se ve como Windows 11 y tiene par Línea/Relleno |
 
 ## 5. Reglas (todas las apps)
 
@@ -153,18 +210,37 @@ Se prueban en el selector ("Animación al tocar") y están definidas en `07-MOTI
 | Efecto | `icon-burst` · Estallido | 10 partículas salen disparadas alrededor (multicolor en los tipos de color) | Me gusta, favorito, logros |
 | Efecto | `icon-shine` · Brillo | Un destello de luz cruza el ícono, recortado a su forma | Rápido, IA, ideas, premium |
 
-**Asignación automática:** me gusta → latido + estallido · favorito → pop + estallido · campana y llamar → balanceo · actualizar y ajustes → girar · eliminar, error y bloqueado → sacudir · desbloquear y monedas → giro 3D · enviar, compartir y envío → despegar · confirmar → hundir + ondas · éxito → pop + ondas · carrito, caja y billetera → gelatina · regalo y anuncio → ¡tada! · buscar y subir → elevar · rápido, IA e idea → brillo · cámara → eco · el resto → hundir.
+| Nuevo | `icon-assemble` · Ensamblar | Las piezas del dibujo llegan volando y encajan | Recibos, pedidos, recetas, mapa |
+| Nuevo | `icon-chain` · Trazo en cadena | Cada trazo se dibuja uno tras otro (solo Lineal) | Rutas, tendencias, gráficos |
+| Nuevo | `icon-liquid` · Llenar | Un líquido con ola sube dentro del ícono | Agua, aceite, combustible, batería, café, jugo |
+| Nuevo | `icon-tilt` · Inclinar 3D | Se inclina en perspectiva y vuelve con resorte | Herramientas, velocímetro, tarjetas |
+| Nuevo | `icon-land` · Aterrizar | Cae y se aplasta al tocar el piso | Ubicación, casco, balanza, huevo |
+| Nuevo | `icon-stamp` · Sello | Baja grande como un sello y se asienta | Éxito, entregado, descuento, botiquín |
+| Nuevo | `icon-glow` · Resplandor | Brilla con el color del ícono dos veces | Idea, conexión, consulta |
+| Nuevo | `icon-orbit` · Órbita | Un punto da la vuelta alrededor del ícono | Idioma, flor, cargando corto |
+| Nuevo | `icon-confetti` · Confeti | Papelitos de colores saltan y caen | Torta, efectivo, logros grandes |
+| Nuevo | `icon-drive` · Arrancar | Vibra como motor, sale disparado y vuelve | Auto, moto, delivery, envío, carretilla |
+| Nuevo | `icon-vibrate` · Vibrar | Tiembla rápido | Llamar, anuncio, motor, impresora, tiempo |
+| Nuevo | `icon-glitch` · Falla RGB | Parpadeo con colores corridos | Error, tecnología |
+| Nuevo | `icon-flicker` · Encender | Parpadea como un tubo que prende | Tipo Neón (es su automática) |
 
-**Reglas:** una sola animación por toque (salvo las combinaciones de la tabla), duración máxima de 1 s, nunca en bucle, y todas se desactivan con "reducir movimiento".
+**Asignación automática:** me gusta → latido + estallido · favorito → pop + estallido · campana → balanceo · llamar, anuncio, motor, impresora y tiempo → vibrar · actualizar, ajustes, llanta, pizza y navegar → girar · eliminar, advertencia y bloqueado → sacudir · error → falla RGB · desbloquear, monedas y carta → giro 3D · enviar y compartir → despegar · envío y vehículos → arrancar · confirmar → hundir + ondas · éxito y entregado → sello + ondas · carrito, caja, billetera y pan → gelatina · regalo, anuncio, moño y cocina → ¡tada! · torta y efectivo → confeti · agua, batería, aceite, combustible y bebidas → llenar · recibo, pedido, receta y mapa → ensamblar · ruta y tendencia → trazo en cadena · idea y conexión → resplandor · buscar y subir → elevar · rápido e IA → brillo · cámara → eco · el resto → hundir.
+
+**Por tipo:** en Neón la automática es Encender; en Sticker, Inclinar 3D; en Animado se reproduce su propia animación Lottie.
+
+**Disparar con:** en celular, al tocar. En escritorio se puede animar también al pasar el mouse (como las librerías animadas de tipo lucide-animated); se elige en el selector y queda anotado en el §7.
+
+**Reglas:** una sola animación por toque (salvo las combinaciones de la tabla), duración máxima de 1,2 s, nunca en bucle, y todas se desactivan con "reducir movimiento". En Android (Compose) se hacen con `Animatable` y `graphicsLayer`; en Windows (WinUI) con un `Storyboard` sobre `ScaleTransform`; si la app de Windows es PWA o Tauri, con el mismo CSS.
 
 ## 7. Set de esta app
 
-Pega aquí la tabla que exporta el selector ("Lista para 09-ICONOS"):
+Se eligen entre 3 propuestas (skill iconos). Pega aquí lo que copia el selector ("Lista para 09-ICONOS"):
 
 - Librería: **{{}}** · estilo **{{}}**
-- Tipo de ícono: **{{1–11}}** · acabado: {{}} · color: {{una paleta / multicolor}}
+- Tipo de ícono: **{{1–14}}** · acabado: {{}} · color: {{una paleta / multicolor}}
+- Barra de navegación, botones chicos y campos: {{Lineal a color / Duotono / Plano a color}}, siempre a color
 - Tamaño base: {{24}} px · grosor {{}} · contenedor: {{}} · animación al tocar: {{}}
-- Color: paleta `{{}}`
+- Color: paleta `{{}}` · modo oscuro: {{variante del §2d}}
 
 | Concepto | Id | Nombre en la librería | Categoría |
 |---|---|---|---|
