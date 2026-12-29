@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" translate="no" class="notranslate">
+<html lang="es" translate="no" class="notranslate mi-dark">
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
@@ -391,7 +391,7 @@ async function _gmPromptEncryptedExport(filename, payload) {
         <div class="mh-bar"></div>
         <div class="mh">
           <div class="mt">🔐 Proteger backup con contraseña</div>
-          <button class="mc" id="_gmExpClose">✕</button>
+          <button class="mc" id="_gmExpClose" data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
         </div>
         <div class="mb" style="gap:12px;display:flex;flex-direction:column">
           <div style="font-size:var(--fs-sm);color:var(--text3);line-height:1.5">
@@ -464,7 +464,7 @@ async function _gmPromptDecryptImport(rawText, onSuccess) {
         <div class="mh-bar"></div>
         <div class="mh">
           <div class="mt">🔐 Backup cifrado — ingresa contraseña</div>
-          <button class="mc" id="_gmDecClose">✕</button>
+          <button class="mc" id="_gmDecClose" data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
         </div>
         <div class="mb" style="gap:12px;display:flex;flex-direction:column">
           <div style="font-size:var(--fs-sm);color:var(--text3)">
@@ -690,6 +690,21 @@ window.__chartGuard = function(fn, canvasId) {
 </script>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=Merienda:wght@700&family=Rampart+One&family=Rancho&display=swap" rel="stylesheet">
+<!-- Micro-interacciones (jhacc24-max/micro-interacciones, MIT): copia local, sin CDN.
+     Va antes del CSS de la app para que las reglas de la app manden. -->
+<link rel="stylesheet" href="vendor/micro.css">
+<script src="vendor/micro.js" nonce="hv6JMYJSASaXChliLedhOFd-4uTyqQn2AQtkcDdj6V8" defer></script>
+<style>
+/* Puente de tokens: la biblioteca lee --color-*; aquí apuntan a la paleta de GastoMed (app solo oscura → .mi-dark en <html>) */
+:root{--color-primary:var(--accent);--color-success:var(--accent3);--color-error:var(--danger);--color-text:var(--text);--color-surface:var(--bg3);--color-border:var(--border2)}
+/* 16 Pila de avisos: centrada sobre la barra inferior (la biblioteca la pone abajo a la derecha) */
+.mi-toasts{left:50%;right:auto;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 28px));z-index:1000}
+.mi-toasts>li{font-size:var(--fs-sm);font-weight:500}
+/* 25 Ayudas: por encima de la cabecera (100), modales (500-900) y avisos */
+.mi-tip{z-index:10000}
+/* 04 Números tabulares en montos, KPIs, porcentajes y campos numéricos (las cifras no bailan al cambiar) */
+:is(.sv,.li-r,.cm-pay-amt,.cm-util-pct,.cm-vis-val,.fv-bar-val,.q5-cmp-val,.q5-delta-val,.q5-hbar-pct-txt,.q5-hbar-val,.q5-kpi-val,.q5-pill-val,.q5-prog-pct,.q5-row-val,.rsc-card-amt,.sim-bar-val,.snum,#dash-balance-badge,input[type=number]){font-variant-numeric:tabular-nums}
+</style>
 <style>
 :root{
   --bg:#060c18;--bg2:#0c1622;--bg3:#111e30;--bg4:#172840;
@@ -3847,9 +3862,9 @@ window.addEventListener('load',function(){
 <header class="hdr">
   <div class="hdr-logo" style="display:flex;align-items:center;gap:7px"><img src="data:image/png;base64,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" style="width:26px;height:26px;border-radius:7px;object-fit:cover" alt="GastoMed"> <span style="font-family:'Rampart One',cursive;font-size:var(--fs-xl);letter-spacing:.5px">SPENDING</span></div>
   <div class="hdr-r">
-    <button class="hbtn" id="btn-ai-hdr" data-gm-on-click="openAIChat" title="Asistente IA" aria-label="Abrir asistente IA">🤖</button>
-    <button class="hbtn ndot" id="btn-alerts" data-gm-on-click="showAlerts">🔔</button>
-    <button class="hbtn" data-gm-on-click="nav" data-gm-args='["config"]' title="Configuración">⚙️</button>
+    <button class="hbtn" id="btn-ai-hdr" data-gm-on-click="openAIChat" data-mi-tip="Asistente IA" aria-label="Abrir asistente IA">🤖</button>
+    <button class="hbtn ndot" id="btn-alerts" data-gm-on-click="showAlerts" data-mi-tip="Alertas" aria-label="Alertas">🔔</button>
+    <button class="hbtn" data-gm-on-click="nav" data-gm-args='["config"]' data-mi-tip="Configuración" aria-label="Configuración">⚙️</button>
   </div>
 </header>
 
@@ -3874,8 +3889,8 @@ window.addEventListener('load',function(){
       <!-- v67-10: Badge balance neto -->
       <span id="dash-balance-badge" style="display:none;font-size:var(--fs-xs);font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.01em"></span>
       <button data-gm-on-click="nav" data-gm-args='["exec"]' style="display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;background:linear-gradient(135deg,rgba(37,99,235,.3),rgba(6,182,212,.2));border:1px solid rgba(37,99,235,.5);color:#93c5fd;font-size:var(--fs-sm);font-weight:700;cursor:pointer;white-space:nowrap">📊 KPIs</button>
-      <button class="btn btn-s btn-sm" data-gm-on-click="prevMonth">‹</button>
-      <button class="btn btn-s btn-sm" data-gm-on-click="nextMonth">›</button>
+      <button class="btn btn-s btn-sm" data-gm-on-click="prevMonth" data-mi-tip="Mes anterior" aria-label="Mes anterior">‹</button>
+      <button class="btn btn-s btn-sm" data-gm-on-click="nextMonth" data-mi-tip="Mes siguiente" aria-label="Mes siguiente">›</button>
     </div>
   </div>
   <!-- today+week strip -->
@@ -4739,7 +4754,7 @@ window.addEventListener('load',function(){
     <div class="mh-bar"></div>
     <div class="mh" style="position:sticky;top:0;z-index:2;background:var(--bg2)">
       <div class="mt">📥 Importar Boletas</div>
-      <button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-import"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-import"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div style="padding:14px 16px">
 
@@ -5853,7 +5868,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-mf-shopping">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt">📋 Lista de Compra</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-mf-shopping"]'>✕</button></div>
+    <div class="mh"><div class="mt">📋 Lista de Compra</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-mf-shopping"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb" id="mo-mf-shopping-body"></div>
     <div class="mf" style="gap:8px">
       <button class="btn btn-wa btn-lg" data-gm-on-click="mfSendWA">📲 Enviar por WhatsApp</button>
@@ -5866,7 +5881,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-med">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt" id="mo-med-title">Agregar Medicamento</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-med"]'>✕</button></div>
+    <div class="mh"><div class="mt" id="mo-med-title">Agregar Medicamento</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-med"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <input type="hidden" id="med-eid">
       <div class="fg"><label class="fl">Nombre</label><input class="fc" id="med-nombre" placeholder="Ej: Amiodarona 200mg"></div>
@@ -5917,7 +5932,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-meta">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt">Meta de Ahorro</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-meta"]'>✕</button></div>
+    <div class="mh"><div class="mt">Meta de Ahorro</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-meta"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <input type="hidden" id="meta-eid">
       <div class="fg"><label class="fl">Nombre de la Meta</label><input class="fc" id="meta-nombre" placeholder="Ej: Fondo emergencias">
@@ -5945,7 +5960,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-card">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt">Tarjeta de Crédito</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-card"]'>✕</button></div>
+    <div class="mh"><div class="mt">Tarjeta de Crédito</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-card"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <input type="hidden" id="card-eid">
       <input type="hidden" id="card-color" value="#5b9fe8">
@@ -5993,7 +6008,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-sim">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt">🛒 ¿Puedo comprar esto?</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-sim"]'>✕</button></div>
+    <div class="mh"><div class="mt">🛒 ¿Puedo comprar esto?</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-sim"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <div class="fg"><label class="fl">Monto a gastar (S/.)</label><input class="fc" id="sim-monto-mo" type="number" min="0.01" step="0.01" pattern="[0-9]*.?[0-9]{0,2}" step="0.01" placeholder="0.00" data-gm-on-input="calcSimulador"></div>
       <div class="fg"><label class="fl">Tarjeta a usar</label>
@@ -6008,7 +6023,7 @@ window.addEventListener('load',function(){
 <!-- MODAL: AI RECETA -->
 <div class="mfull" id="mo-ai">
   <div class="mfhdr">
-    <button class="mfback" data-gm-on-click="closeMo" data-gm-args='["mo-ai"]'>←</button>
+    <button class="mfback" data-gm-on-click="closeMo" data-gm-args='["mo-ai"]' data-mi-tip="Volver" aria-label="Volver">←</button>
     <div class="f2 fw7">🤖 IA · Análisis de Receta</div>
   </div>
   <div class="mfbody">
@@ -6028,7 +6043,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-rec">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt" id="mo-rec-title">Gasto Fijo</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-rec"]'>✕</button></div>
+    <div class="mh"><div class="mt" id="mo-rec-title">Gasto Fijo</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-rec"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <input type="hidden" id="rec-eid">
       <div class="fg"><label class="fl">Descripción</label><input class="fc" id="rec-desc" placeholder="Ej: Luz, Internet, Agua"></div>
@@ -6056,7 +6071,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-alerts">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt">🔔 Alertas</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-alerts"]'>✕</button></div>
+    <div class="mh"><div class="mt">🔔 Alertas</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-alerts"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb" id="alerts-body"></div>
     <div style="height:14px"></div>
   </div>
@@ -6066,7 +6081,7 @@ window.addEventListener('load',function(){
 <div class="mo" id="mo-confirm">
   <div class="ms">
     <div class="mh-bar"></div>
-    <div class="mh"><div class="mt" id="conf-title">Confirmar</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-confirm"]'>✕</button></div>
+    <div class="mh"><div class="mt" id="conf-title">Confirmar</div><button class="mc" data-gm-on-click="closeMo" data-gm-args='["mo-confirm"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb"><p id="conf-msg" style="color:var(--text2);font-size:var(--fs-sm);line-height:1.6"></p></div>
     <div class="mf">
       <button class="btn btn-d btn-lg" id="conf-ok">Confirmar</button>
@@ -11934,7 +11949,7 @@ function showRecurrentesModal(){
     <div class="li-r"><div class="f2 fw6 tx-sm">${fmtM(r.avgMonto)}</div><div class="tx-xs tx-m">en ${r.daysLeft}d</div></div>
   </div>`).join('');
   popModal('mo-recurrentes',`<div class="mh-bar"></div>
-    <div class="mh"><div class="mt">🔁 Pagos Recurrentes Próximos</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-recurrentes"]'>✕</button></div>
+    <div class="mh"><div class="mt">🔁 Pagos Recurrentes Próximos</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-recurrentes"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">${rows||emptyHTML()}</div><div style="height:14px"></div>`);
 }
 
@@ -12068,7 +12083,7 @@ function renderDashCardIncome(mk, monthInc){
 
 function showRespaldo(){
   popModal('mo-respaldo',`<div class="mh-bar"></div>
-    <div class="mh"><div class="mt">☁️ Respaldo en la Nube</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-respaldo"]'>✕</button></div>
+    <div class="mh"><div class="mt">☁️ Respaldo en la Nube</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-respaldo"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <div class="al al-i mb12"><span>💡</span><div>Exporta y guarda en Google Drive, Dropbox o comparte por email. Restaura con un clic.</div></div>
       <div class="flex g6" style="flex-direction:column">
@@ -12088,7 +12103,7 @@ function showRespaldo(){
 function showTodayModal(){
   const tg=D.gastos.filter(g=>g.fecha===todayISO()).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   const tt=tg.reduce((s,g)=>s+(+g.monto||0),0);
-  popModal('modal-today',`<div class="mh-bar"></div><div class="mh"><div class="mt">☀️ Gastos de Hoy</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["modal-today"]'>✕</button></div>
+  popModal('modal-today',`<div class="mh-bar"></div><div class="mh"><div class="mt">☀️ Gastos de Hoy</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["modal-today"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb"><div class="flex fb fca mb10"><span class="tx-m tx-sm">${tg.length} movimientos</span><span class="f2 fw7 tx-acc">${fmtM(tt)}</span></div>${tg.map(g=>movLI(g,true)).join('')||'<div class="empty" style="padding:16px">Sin gastos hoy</div>'}</div><div style="height:14px"></div>`);
 }
 
@@ -13539,7 +13554,7 @@ function openEditCompraModal(g){
   popModal('mo-ec',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">✏️ Editar Compra</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ec"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ec"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="fr mb10">
@@ -20368,7 +20383,7 @@ async function showBackupPanel(){
   ov.innerHTML=`<div class="ms">
     <div class="mh-bar"></div>
     <div class="mh"><div class="mt">💾 Backups Rotativos</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-backup-panel"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-backup-panel"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div style="font-size:var(--fs-xs);color:var(--text3);margin-bottom:12px">
@@ -20501,7 +20516,7 @@ function editPpto(){
   const months=new Set(D.gastos.map(g=>mkOf(g.fecha)).filter(Boolean));
   const ov=document.createElement('div');ov.className='mo open';ov.id='mo-ppto-edit';
   ov.innerHTML=`<div class="ms"><div class="mh-bar"></div>
-    <div class="mh"><div class="mt">✏️ Presupuesto Mensual</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ppto-edit"]'>✕</button></div>
+    <div class="mh"><div class="mt">✏️ Presupuesto Mensual</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ppto-edit"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       ${months.size>0?`<div class="al al-i mb10"><span>📊</span><div>Basado en ${months.size} mes${months.size!==1?'es':''} de historial. <button data-gm-on-click="applyAutoBudget" style="background:none;border:none;color:var(--accent);font-size:var(--fs-sm);cursor:pointer;font-weight:600">Aplicar promedios →</button></div></div>`:''}
       ${cats.map(c=>{const co=dynCatObjs.find(x=>x.id===c);const ico=(co?.emoji)||CS(c).icon||'📂';const lbl=(co?.label)||c.charAt(0).toUpperCase()+c.slice(1);return`<div class="fg">
@@ -22488,7 +22503,10 @@ function populateMonthSel(id){
 }
 
 let toastT;
-function toast(msg,dur=2500){let el=document.getElementById('_toast');if(!el){el=document.createElement('div');el.id='_toast';el.style.cssText='position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 18px;border-radius:99px;font-size:var(--fs-sm);font-weight:500;z-index:1000;transition:opacity .3s;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap;max-width:90vw;text-align:center';document.body.appendChild(el);}el.textContent=msg;el.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity='0',dur);}
+/* 16 Pila de notificaciones (micro-interacciones): si la biblioteca cargó, los avisos se apilan
+ * (textContent, nunca HTML). Si no cargó, sigue el aviso único de siempre. */
+function toast(msg,dur=2500){if(window.MI&&typeof MI.toast==='function'){const t=String(msg==null?'':msg);MI.toast(t,{ms:dur,tono:/^\s*(⚠️|❌|⛔)/.test(t)?'err':/^\s*✅/.test(t)?'ok':undefined});return;}
+let el=document.getElementById('_toast');if(!el){el=document.createElement('div');el.id='_toast';el.style.cssText='position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 18px;border-radius:99px;font-size:var(--fs-sm);font-weight:500;z-index:1000;transition:opacity .3s;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap;max-width:90vw;text-align:center';document.body.appendChild(el);}el.textContent=msg;el.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity='0',dur);}
 
 /* ── v20: Inline Field Validation ── */
 function showFieldError(el, msgId){
@@ -22689,7 +22707,7 @@ function showGaleriaFotos(){
   };
 
   const html=`<div class="mh-bar"></div>
-    <div class="mh"><div class="mt">📷 Galería de Fotos <span class="badge b-b">${fotos.length}</span></div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-galeria"]'>✕</button></div>
+    <div class="mh"><div class="mt">📷 Galería de Fotos <span class="badge b-b">${fotos.length}</span></div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-galeria"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <div class="fr mb10">
         <div class="srch"><input class="fc" id="${searchId}" placeholder="Buscar..." data-gm-on-input="filterGaleria" style="padding-left:30px"></div>
@@ -22730,7 +22748,7 @@ function openFotoDetail(id,tipo){
   const g=D.gastos.find(x=>x.id===id);
   if(!g||!g.foto)return;
   const html=`<div class="mh-bar"></div>
-    <div class="mh"><div class="mt">📷 ${g.detalle||g.subcategoria||g.categoria}</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-foto-detail"]'>✕</button></div>
+    <div class="mh"><div class="mt">📷 ${g.detalle||g.subcategoria||g.categoria}</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-foto-detail"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <img src="${g.foto}" style="width:100%;border-radius:var(--rs);max-height:60vh;object-fit:contain;background:#000;display:block;margin-bottom:12px">
       <div class="card" style="padding:12px">
@@ -23022,7 +23040,7 @@ function exportToGSheets(){
 /* ═══════════════════════════════════════════════════ PRESUPUESTO MODAL ══ */
 function showPresupuesto(tab='mensual'){
   popModal('mo-ppto-full',`<div class="mh-bar"></div>
-    <div class="mh"><div class="mt">💰 Presupuesto</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ppto-full"]'>✕</button></div>
+    <div class="mh"><div class="mt">💰 Presupuesto</div><button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-ppto-full"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button></div>
     <div class="mb">
       <div class="tabs mb12">
         <button class="tb ${tab==='mensual'?'active':''}" data-gm-on-click="pptoTab" data-gm-args='["mensual"]' data-gm-self>📅 Mensual</button>
@@ -23636,7 +23654,7 @@ function showEssaludLista(){
   popModal('mo-esl',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">🏥 Medicamentos EsSalud</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="al al-i mb10"><span>💡</span><div>Entregados por EsSalud · no generan gasto</div></div>
@@ -23712,7 +23730,7 @@ function openEslEditModal(id){
   popModal('mo-esl-edit',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">✏️ Editar Medicamento EsSalud</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-edit"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-edit"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="fg"><label class="fl">Nombre</label>
@@ -23767,7 +23785,7 @@ function showEssaludIngreso(){
   popModal('mo-esl-ing',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">📥 Registrar Ingreso EsSalud</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-ing"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-ing"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="fg"><label class="fl">Fecha de entrega</label>
@@ -23807,7 +23825,7 @@ function showEssaludAddNew(){
   popModal('mo-esl-new',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">➕ Nuevo Medicamento EsSalud</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-new"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esl-new"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="fg"><label class="fl">Nombre</label>
@@ -23859,7 +23877,7 @@ function showEssaludReporte(){
   popModal('mo-esr',`<div class="mh-bar"></div>
     <div class="mh">
       <div class="mt">📊 Reporte EsSalud</div>
-      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esr"]'>✕</button>
+      <button class="mc" data-gm-on-click="closeDynModal" data-gm-args='["mo-esr"]' data-mi-tip="Cerrar" aria-label="Cerrar">✕</button>
     </div>
     <div class="mb">
       <div class="srch mb10"><input class="fc" id="esr-q" placeholder="Buscar medicamento..." data-gm-on-input="renderEsrBody"></div>
@@ -26339,11 +26357,11 @@ function openAIChat(){
             <div id="ai-status-dot" style="font-size:var(--fs-sm);color:${statusColor};margin-top:1px">${statusText}</div>
           </div>
         </div>
-        <button id="ai-chat-close" data-ai-action="close" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#94a3b8;font-size:var(--fs-md);cursor:pointer;padding:0;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0">✕</button>
+        <button id="ai-chat-close" data-ai-action="close" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#94a3b8;font-size:var(--fs-md);cursor:pointer;padding:0;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0" aria-label="Cerrar" data-mi-tip="Cerrar">✕</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="ai-model-btns">${modelSel}</div>
     </div>
-    <div id="ai-msgs" style="flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px;background:#060c18;scrollbar-width:thin;scrollbar-color:#1e2d47 transparent">
+    <div id="ai-msgs" data-mi="borde" style="flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:12px;background:#060c18;scrollbar-width:thin;scrollbar-color:#1e2d47 transparent">
       <div class="ai-msg-row bot-row">
         <div class="ai-avatar bot-av">🤖</div>
         <div class="ai-msg ai-bot">Hola 👋 Pregúntame sobre gastos, stock de medicamentos o finanzas del mes.</div>
@@ -26354,7 +26372,7 @@ function openAIChat(){
     </div>
     <div style="padding:10px 12px;background:#0a1220;border-top:1px solid rgba(91,159,232,.18);display:flex;gap:8px;align-items:center">
       <input id="ai-input" type="text" placeholder="Escribe tu pregunta..." style="flex:1;font-size:var(--fs-sm);background:#0f1e35;border:1px solid rgba(91,159,232,.25);color:#e2e8f0;padding:10px 14px;border-radius:22px;font-family:var(--font);outline:none;transition:.15s;-webkit-appearance:none">
-      <button id="ai-send-btn" data-ai-action="send" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;color:#fff;font-size:var(--fs-md);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 12px rgba(37,99,235,.4);transition:.15s">➤</button>
+      <button id="ai-send-btn" data-ai-action="send" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);border:none;color:#fff;font-size:var(--fs-md);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 12px rgba(37,99,235,.4);transition:.15s" aria-label="Enviar" data-mi-tip="Enviar"><span class="mi-optico" aria-hidden="true">➤</span></button>
     </div>
   `;
 
@@ -28540,7 +28558,7 @@ button:focus:not(:focus-visible) { outline: none; }
         <input placeholder="🔍 Buscar emoji..." data-gm-on-input="_epOnSearchEvt" data-gm-event>
       </div>
       <div class="ep-cats"></div>
-      <div class="ep-grid"></div>`;
+      <div class="ep-grid" data-mi="borde"></div>`;
     document.body.appendChild(wrap);
     _epEl=wrap;
 
